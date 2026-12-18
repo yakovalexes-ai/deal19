@@ -1,0 +1,2613 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="author" content="Алексей">
+  <title>Сделка № 19.12</title>
+  <style>
+    :root {
+      --bg: #0b0d12;
+      --card: #131722;
+      --card-2: #191f2e;
+      --border: rgba(212, 168, 83, 0.24);
+      --border-soft: rgba(255, 255, 255, 0.09);
+      --gold: #d4a853;
+      --gold-light: #f3d799;
+      --gold-soft: rgba(212, 168, 83, 0.14);
+      --text: #f3f4f6;
+      --muted: #9ca3af;
+      --ok: #34d399;
+      --err: #f87171;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      background: radial-gradient(circle at 50% -10%, #1d2336 0%, var(--bg) 55%);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+      line-height: 1.5;
+    }
+
+    .app-shell {
+      max-width: 460px;
+      margin: 0 auto;
+      min-height: 100vh;
+      padding: 16px 16px 36px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 4px 2px;
+      gap: 8px;
+    }
+
+    .case-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--gold);
+      font-weight: 600;
+    }
+
+    .case-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--gold);
+      box-shadow: 0 0 10px var(--gold);
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .pill-btn {
+      background: transparent;
+      border: 1px solid var(--border-soft);
+      color: var(--muted);
+      font-size: 11px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .pill-btn:hover {
+      border-color: var(--border);
+      color: var(--text);
+    }
+
+    .pill-btn.gold {
+      border-color: var(--border);
+      color: var(--gold);
+      background: rgba(212, 168, 83, 0.08);
+    }
+
+    /* Minimal Progress Bar (No Circles, Swipe Navigation) */
+    .progress-bar-wrap {
+      background: rgba(19, 23, 34, 0.78);
+      border: 1px solid var(--border-soft);
+      border-radius: 14px;
+      padding: 10px 13px;
+    }
+
+    .progress-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--muted);
+      font-weight: 600;
+      margin-bottom: 8px;
+    }
+
+    .progress-meta span:last-child {
+      color: var(--gold);
+    }
+
+    .progress-rail {
+      position: relative;
+      height: 4px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 20%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #b88935, var(--gold), var(--gold-light));
+      box-shadow: 0 0 12px rgba(212, 168, 83, 0.55);
+      transition: width 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .swipe-hint-bar {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 8px;
+      font-size: 11px;
+      color: rgba(156, 163, 175, 0.8);
+    }
+
+    .swipe-hint-bar.visible {
+      display: flex;
+    }
+
+    .swipe-nav-btn {
+      background: transparent;
+      border: none;
+      color: var(--gold);
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 2px 4px;
+      cursor: pointer;
+      opacity: 0.9;
+      transition: opacity 0.2s ease;
+    }
+
+    .swipe-nav-btn:disabled {
+      opacity: 0.22;
+      cursor: default;
+    }
+
+    .route-toast {
+      display: none;
+      margin-top: 8px;
+      padding: 7px 10px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.04);
+      border-left: 2px solid var(--gold);
+      font-size: 12px;
+      color: #cbd5e1;
+    }
+
+    .route-toast.visible {
+      display: block;
+      animation: fadeUp 0.22s ease;
+    }
+
+    /* Playful Expressive Cat Medallion */
+    .cat-stage {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 2px 0 0;
+      position: relative;
+    }
+
+    .cat-bubble {
+      position: absolute;
+      top: -6px;
+      right: calc(50% - 112px);
+      background: rgba(20, 25, 38, 0.94);
+      border: 1px solid rgba(212, 168, 83, 0.5);
+      color: var(--gold-light);
+      font-size: 11px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 999px;
+      pointer-events: none;
+      opacity: 0;
+      transform: translateY(6px) scale(0.88);
+      transition: opacity 0.22s ease, transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1);
+      white-space: nowrap;
+      z-index: 6;
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.45);
+    }
+
+    .cat-bubble.show {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+
+    .cat-circle {
+      width: 132px;
+      height: 132px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 50% 42%, #232b40 0%, #0d1018 75%);
+      border: 1px solid rgba(212, 168, 83, 0.36);
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.58), inset 0 0 28px rgba(212, 168, 83, 0.11);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      cursor: pointer;
+      user-select: none;
+      -webkit-user-select: none;
+      transition: box-shadow 0.35s ease, border-color 0.35s ease, transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .cat-circle::before {
+      content: '';
+      position: absolute;
+      inset: -6px;
+      border-radius: 50%;
+      border: 1px dashed rgba(212, 168, 83, 0.22);
+      animation: haloSpin 22s linear infinite;
+      pointer-events: none;
+    }
+
+    .cat-circle:active {
+      transform: scale(0.93) rotate(-3deg);
+    }
+
+    .cat-circle.purr {
+      border-color: var(--gold-light);
+      box-shadow: 0 0 32px rgba(212, 168, 83, 0.55), inset 0 0 34px rgba(212, 168, 83, 0.24);
+      animation: catPlayHop 0.62s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .cat-circle.celebrate {
+      border-color: var(--gold-light);
+      box-shadow: 0 0 36px rgba(212, 168, 83, 0.68), inset 0 0 36px rgba(212, 168, 83, 0.28);
+      animation: catJoyBounce 0.78s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .cat-circle.grumpy {
+      border-color: var(--err);
+      box-shadow: 0 0 26px rgba(248, 113, 113, 0.45), inset 0 0 22px rgba(248, 113, 113, 0.16);
+      animation: catGrumpyShake 0.48s ease;
+    }
+
+    .cat-circle.grumpy .cat-eye-open {
+      transform: scaleY(0.45);
+    }
+
+    @keyframes catGrumpyShake {
+      0%, 100% { transform: translateX(0) rotate(0deg); }
+      20% { transform: translateX(-7px) rotate(-5deg); }
+      40% { transform: translateX(7px) rotate(5deg); }
+      60% { transform: translateX(-5px) rotate(-3deg); }
+      80% { transform: translateX(4px) rotate(2deg); }
+    }
+
+    @keyframes haloSpin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    @keyframes catPlayHop {
+      0% { transform: scale(1) rotate(0deg); }
+      30% { transform: scale(1.09) translateY(-6px) rotate(-4deg); }
+      62% { transform: scale(1.03) translateY(-2px) rotate(4deg); }
+      100% { transform: scale(1) rotate(0deg); }
+    }
+
+    @keyframes catJoyBounce {
+      0% { transform: scale(1) translateY(0) rotate(0deg); }
+      30% { transform: scale(1.12) translateY(-10px) rotate(-5deg); }
+      60% { transform: scale(0.98) translateY(2px) rotate(4deg); }
+      100% { transform: scale(1) translateY(0) rotate(0deg); }
+    }
+
+    .cat-svg {
+      overflow: visible;
+      filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.45));
+    }
+
+    .cat-body-group {
+      transform-origin: 60px 92px;
+      animation: catBreathe 2.8s ease-in-out infinite;
+    }
+
+    @keyframes catBreathe {
+      0%, 100% { transform: scaleY(1) translateY(0); }
+      50% { transform: scaleY(1.03) translateY(-1.6px); }
+    }
+
+    .cat-head-group {
+      transform-origin: 60px 58px;
+      animation: catHeadPlay 4.4s ease-in-out infinite;
+    }
+
+    @keyframes catHeadPlay {
+      0%, 100% { transform: rotate(-2deg) translateY(0); }
+      25% { transform: rotate(5deg) translateY(-1.5px); }
+      55% { transform: rotate(-4.5deg) translateY(-0.5px); }
+      80% { transform: rotate(3.5deg) translateY(-2px); }
+    }
+
+    .cat-ear-l {
+      transform-origin: 39px 36px;
+      animation: earTwitchL 4.1s ease-in-out infinite;
+    }
+
+    .cat-ear-r {
+      transform-origin: 81px 36px;
+      animation: earTwitchR 5.3s ease-in-out infinite;
+    }
+
+    @keyframes earTwitchL {
+      0%, 74%, 100% { transform: rotate(0deg); }
+      79% { transform: rotate(-14deg); }
+      84% { transform: rotate(4deg); }
+      89% { transform: rotate(-8deg); }
+    }
+
+    @keyframes earTwitchR {
+      0%, 66%, 100% { transform: rotate(0deg); }
+      71% { transform: rotate(13deg); }
+      76% { transform: rotate(-4deg); }
+      81% { transform: rotate(7deg); }
+    }
+
+    /* Left eye stays open with blinks; right eye also does a cheeky wink */
+    .cat-eye-l {
+      transform-origin: 48px 50px;
+      animation: blinkLeft 4.8s infinite;
+    }
+
+    .cat-eye-r {
+      transform-origin: 72px 50px;
+      animation: winkRight 4.8s infinite;
+    }
+
+    @keyframes blinkLeft {
+      0%, 84%, 90%, 100% { transform: scaleY(1); }
+      87% { transform: scaleY(0.08); }
+    }
+
+    @keyframes winkRight {
+      0%, 38%, 48%, 84%, 90%, 100% { transform: scaleY(1); }
+      43% { transform: scaleY(0.08); }
+      87% { transform: scaleY(0.08); }
+    }
+
+    /* Pupils playfully track the swinging gold charm */
+    .cat-pupils {
+      animation: pupilTrackCharm 2.6s ease-in-out infinite;
+    }
+
+    @keyframes pupilTrackCharm {
+      0%, 100% { transform: translate(1.8px, 0.8px); }
+      50% { transform: translate(-1.8px, -0.4px); }
+    }
+
+    .cat-eye-happy {
+      opacity: 0;
+      transition: opacity 0.18s ease;
+    }
+
+    .cat-circle.purr .cat-eye-open,
+    .cat-circle.celebrate .cat-eye-open {
+      opacity: 0;
+    }
+
+    .cat-circle.purr .cat-eye-happy,
+    .cat-circle.celebrate .cat-eye-happy {
+      opacity: 1;
+    }
+
+    .cat-blush {
+      opacity: 0.25;
+      transition: opacity 0.25s ease;
+    }
+
+    .cat-circle.purr .cat-blush,
+    .cat-circle.celebrate .cat-blush {
+      opacity: 0.78;
+    }
+
+    /* Sassy energetic tail swish */
+    .cat-tail-wrap {
+      transform-origin: 77px 92px;
+      animation: tailPlayful 2.1s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite;
+    }
+
+    @keyframes tailPlayful {
+      0%, 100% { transform: rotate(-8deg); }
+      50% { transform: rotate(19deg); }
+    }
+
+    /* Playful batting front paw reaching for the swinging gold key-charm */
+    .cat-play-paw {
+      transform-origin: 74px 86px;
+      animation: pawBat 2.6s ease-in-out infinite;
+    }
+
+    @keyframes pawBat {
+      0%, 100% { transform: rotate(0deg) translate(0, 0); }
+      28% { transform: rotate(-18deg) translate(2px, -4px); }
+      44% { transform: rotate(8deg) translate(-1px, 1px); }
+      62% { transform: rotate(-12deg) translate(1px, -3px); }
+    }
+
+    /* Swinging golden charm on thread */
+    .cat-charm-pendulum {
+      transform-origin: 96px 14px;
+      animation: charmSwing 2.6s ease-in-out infinite;
+    }
+
+    @keyframes charmSwing {
+      0%, 100% { transform: rotate(10deg); }
+      50% { transform: rotate(-13deg); }
+    }
+
+    .cat-whiskers-l {
+      transform-origin: 38px 58px;
+      animation: whiskerFlex 3s ease-in-out infinite;
+    }
+
+    .cat-whiskers-r {
+      transform-origin: 82px 58px;
+      animation: whiskerFlex 3s ease-in-out infinite reverse;
+    }
+
+    @keyframes whiskerFlex {
+      0%, 100% { transform: rotate(-2deg); }
+      50% { transform: rotate(5deg); }
+    }
+
+    .cat-spark {
+      opacity: 0;
+      transform-origin: center;
+      transition: opacity 0.2s ease;
+    }
+
+    .cat-circle.purr .cat-spark,
+    .cat-circle.celebrate .cat-spark {
+      opacity: 1;
+      animation: sparkFloat 0.85s ease-out infinite;
+    }
+
+    @keyframes sparkFloat {
+      0% { transform: translateY(4px) scale(0.7); opacity: 0.4; }
+      50% { transform: translateY(-5px) scale(1.2); opacity: 1; }
+      100% { transform: translateY(-8px) scale(0.8); opacity: 0.2; }
+    }
+
+    /* Stage Card with Directional Swipe Transitions */
+    .stage-wrap {
+      transition: opacity 0.24s ease, transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+      touch-action: pan-y;
+    }
+
+    .stage-wrap.leaving-left {
+      opacity: 0;
+      transform: translateX(-28px) scale(0.985);
+    }
+
+    .stage-wrap.leaving-right {
+      opacity: 0;
+      transform: translateX(28px) scale(0.985);
+    }
+
+    .stage-wrap.bump-left {
+      animation: bumpLeft 0.28s ease;
+    }
+
+    @keyframes bumpLeft {
+      0%, 100% { transform: translateX(0); }
+      40% { transform: translateX(-10px); }
+    }
+
+    .card {
+      background: linear-gradient(180deg, var(--card) 0%, #10141e 100%);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 22px 20px;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
+      animation: cardEnter 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @keyframes cardEnter {
+      from { opacity: 0; transform: translateY(14px) scale(0.985); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .stage-label {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.15em;
+      color: var(--gold);
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    h1 {
+      margin: 0 0 12px;
+      font-size: 22px;
+      line-height: 1.25;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .speech {
+      font-size: 15px;
+      color: #d8dde7;
+      margin: 0 0 16px;
+    }
+
+    .clue-box {
+      background: rgba(212, 168, 83, 0.075);
+      border: 1px solid rgba(212, 168, 83, 0.28);
+      border-radius: 14px;
+      padding: 14px 15px;
+      margin: 12px 0 16px;
+      font-size: 14.5px;
+      color: #f6e7c4;
+    }
+
+    .clue-box strong {
+      color: var(--gold);
+      display: block;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      margin-bottom: 5px;
+    }
+
+    .action-note {
+      background: rgba(255, 255, 255, 0.035);
+      border: 1px solid var(--border-soft);
+      border-radius: 12px;
+      padding: 11px 13px;
+      margin: 0 0 16px;
+      font-size: 13.5px;
+      color: #cbd5e1;
+    }
+
+    .action-note b {
+      color: #f3f4f6;
+    }
+
+    .cat-secret-tip {
+      background: rgba(212, 168, 83, 0.08);
+      border: 1px dashed rgba(212, 168, 83, 0.45);
+      border-radius: 12px;
+      padding: 11px 13px;
+      margin: 0 0 16px;
+      font-size: 13.5px;
+      color: #f3e6c8;
+      animation: fadeUp 0.3s ease;
+    }
+
+    .cat-secret-tip strong {
+      display: block;
+      color: var(--gold);
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      margin-bottom: 4px;
+    }
+
+    .input-row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .code-input {
+      flex: 1;
+      background: #0b0e16;
+      border: 1px solid var(--border-soft);
+      border-radius: 12px;
+      padding: 13px 14px;
+      color: var(--text);
+      font-size: 16px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      outline: none;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .code-input:focus {
+      border-color: var(--gold);
+      box-shadow: 0 0 0 3px rgba(212, 168, 83, 0.16);
+    }
+
+    .btn-primary {
+      width: 100%;
+      background: linear-gradient(135deg, #e0b763 0%, #bf903c 100%);
+      color: #0d0f14;
+      border: none;
+      border-radius: 13px;
+      padding: 14px 18px;
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: 0.01em;
+      cursor: pointer;
+      transition: transform 0.15s ease, opacity 0.2s ease, box-shadow 0.2s ease;
+      box-shadow: 0 8px 20px rgba(212, 168, 83, 0.25);
+    }
+
+    .btn-primary:active {
+      transform: scale(0.98);
+    }
+
+    .btn-primary:disabled {
+      opacity: 0.42;
+      cursor: not-allowed;
+      box-shadow: none;
+    }
+
+    .btn-secondary {
+      width: 100%;
+      background: var(--card-2);
+      color: var(--text);
+      border: 1px solid var(--border-soft);
+      border-radius: 13px;
+      padding: 13px 16px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .btn-secondary:hover {
+      border-color: var(--border);
+    }
+
+    .hints-wrap {
+      margin-top: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .hint-btn-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .hint-toggle {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border-soft);
+      color: var(--muted);
+      font-size: 12.5px;
+      padding: 7px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .hint-toggle:hover,
+    .hint-toggle.unlocked {
+      border-color: var(--border);
+      color: var(--gold);
+    }
+
+    .hint-text {
+      padding: 10px 12px;
+      background: rgba(255, 255, 255, 0.04);
+      border-radius: 10px;
+      font-size: 13px;
+      color: #cbd5e1;
+      border-left: 2px solid var(--gold);
+      animation: fadeUp 0.25s ease;
+    }
+
+    .hint-text strong {
+      color: var(--gold);
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      display: block;
+      margin-bottom: 3px;
+    }
+
+    .feedback {
+      min-height: 20px;
+      font-size: 13px;
+      margin: 4px 0 8px;
+      font-weight: 500;
+    }
+
+    .feedback.err { color: var(--err); }
+    .feedback.ok { color: var(--ok); }
+
+    .passed-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: rgba(52, 211, 153, 0.1);
+      border: 1px solid rgba(52, 211, 153, 0.35);
+      border-radius: 12px;
+      padding: 10px 13px;
+      margin-bottom: 14px;
+      font-size: 13px;
+      color: #a7f3d0;
+    }
+
+    .passed-banner button {
+      background: transparent;
+      border: 1px solid rgba(52, 211, 153, 0.45);
+      color: #a7f3d0;
+      border-radius: 8px;
+      padding: 5px 10px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .clauses {
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+      margin: 14px 0 18px;
+    }
+
+    .clause-item {
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid var(--border-soft);
+      border-radius: 14px;
+      padding: 12px;
+    }
+
+    .clause-title {
+      font-size: 12px;
+      color: var(--gold);
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    .clause-opts {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .opt-btn {
+      background: #0d1018;
+      border: 1px solid var(--border-soft);
+      color: #d1d5db;
+      border-radius: 10px;
+      padding: 10px 8px;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      text-align: center;
+      line-height: 1.3;
+    }
+
+    .opt-btn.selected {
+      background: var(--gold-soft);
+      border-color: var(--gold);
+      color: #fff;
+      font-weight: 600;
+    }
+
+    .sign-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .sign-pad {
+      background: #0d1018;
+      border: 1px dashed rgba(212, 168, 83, 0.45);
+      border-radius: 14px;
+      padding: 14px 10px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.25s ease;
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .sign-pad.signed {
+      background: rgba(52, 211, 153, 0.12);
+      border: 1px solid var(--ok);
+      color: var(--ok);
+    }
+
+    .stamp {
+      display: none;
+      margin: 16px auto 4px;
+      border: 2px solid var(--gold);
+      color: var(--gold);
+      border-radius: 10px;
+      padding: 8px 16px;
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      text-align: center;
+      transform: rotate(-2deg);
+      background: rgba(212, 168, 83, 0.08);
+    }
+
+    .stamp.visible {
+      display: block;
+      animation: stampPop 0.38s cubic-bezier(0.2, 1.35, 0.4, 1);
+    }
+
+    @keyframes stampPop {
+      from { opacity: 0; transform: scale(1.4) rotate(-6deg); }
+      to { opacity: 1; transform: scale(1) rotate(-2deg); }
+    }
+
+    .choice-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    .finale-card {
+      margin-top: 14px;
+      padding: 16px;
+      border-radius: 14px;
+      background: rgba(212, 168, 83, 0.1);
+      border: 1px solid var(--gold);
+      font-size: 14.5px;
+      color: #f9fafb;
+      display: none;
+    }
+
+    .finale-card.visible {
+      display: block;
+      animation: fadeUp 0.35s ease;
+    }
+
+    .finale-cat-hero {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 14px 0 16px;
+      padding: 12px 0;
+    }
+
+    .finale-cat-hero svg {
+      filter: drop-shadow(0 8px 22px rgba(212, 168, 83, 0.25));
+      animation: finaleCatBob 3.2s ease-in-out infinite;
+    }
+
+    @keyframes finaleCatBob {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-5px); }
+    }
+
+    .finale-paw {
+      transform-origin: 73px 68px;
+      animation: pawWave 1.8s ease-in-out infinite;
+    }
+
+    @keyframes pawWave {
+      0%, 100% { transform: rotate(0deg); }
+      25% { transform: rotate(-16deg); }
+      50% { transform: rotate(8deg); }
+      75% { transform: rotate(-12deg); }
+    }
+
+    .finale-sparkle {
+      transform-origin: center;
+      animation: sparklePulse 2.2s ease-in-out infinite;
+    }
+
+    .finale-sparkle.s2 {
+      animation-delay: 0.7s;
+    }
+
+    .finale-sparkle.s3 {
+      animation-delay: 1.3s;
+    }
+
+    @keyframes sparklePulse {
+      0%, 100% { opacity: 0.25; transform: scale(0.8); }
+      50% { opacity: 1; transform: scale(1.18); }
+    }
+
+    .secret-cat-wrap {
+      display: flex;
+      justify-content: center;
+      margin-top: 14px;
+    }
+
+    .secret-cat-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: rgba(19, 23, 34, 0.9);
+      border: 1px solid rgba(212, 168, 83, 0.28);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      padding: 0;
+      opacity: 0.62;
+      transition: opacity 0.25s ease, transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .secret-cat-btn:hover,
+    .secret-cat-btn:active {
+      opacity: 1;
+      border-color: var(--gold);
+      box-shadow: 0 0 12px rgba(212, 168, 83, 0.35);
+      transform: scale(1.08);
+    }
+
+    .footer-note {
+      margin-top: auto;
+      text-align: center;
+      font-size: 11px;
+      color: rgba(156, 163, 175, 0.55);
+      letter-spacing: 0.12em;
+      padding-top: 8px;
+    }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(5, 7, 11, 0.8);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      z-index: 100;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+      animation: fadeIn 0.2s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    .modal-box {
+      width: 100%;
+      max-width: 370px;
+      max-height: 88vh;
+      overflow-y: auto;
+      background: #141926;
+      border: 1px solid var(--gold);
+      border-radius: 18px;
+      padding: 20px 18px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.72);
+      text-align: center;
+    }
+
+    .modal-title {
+      font-size: 18px;
+      font-weight: 700;
+      margin: 0 0 8px;
+      color: #ffffff;
+    }
+
+    .modal-desc {
+      font-size: 14px;
+      color: #cbd5e1;
+      margin: 0 0 16px;
+    }
+
+    .modal-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .photo-preview {
+      width: 100%;
+      max-height: 180px;
+      object-fit: cover;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      margin: 0 0 12px;
+      display: none;
+    }
+
+    .photo-preview.visible {
+      display: block;
+    }
+
+    .skip-divider {
+      margin: 14px 0 10px;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--muted);
+    }
+
+    .skip-row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .skip-row .code-input {
+      padding: 10px 12px;
+      font-size: 14px;
+    }
+
+    .skip-row .btn-secondary {
+      width: auto;
+      padding: 10px 14px;
+      white-space: nowrap;
+    }
+
+    .album-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin: 12px 0 16px;
+      text-align: left;
+    }
+
+    .album-item {
+      background: #0d1018;
+      border: 1px solid var(--border-soft);
+      border-radius: 12px;
+      overflow: hidden;
+    }
+
+    .album-item img {
+      width: 100%;
+      max-height: 220px;
+      object-fit: cover;
+      display: block;
+    }
+
+    .album-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 10px;
+      font-size: 12px;
+      color: #cbd5e1;
+    }
+
+    .album-dl {
+      color: var(--gold);
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 12px;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <div class="topbar">
+      <div class="case-badge">
+        <span class="case-dot"></span>
+        <span>ДЕЛО № 19.12</span>
+      </div>
+      <div class="topbar-actions">
+        <button type="button" class="pill-btn gold" id="albumBtn" style="display:none;">Альбом (0)</button>
+        <button type="button" class="pill-btn" id="resetBtn">Сброс</button>
+      </div>
+    </div>
+
+    <nav class="progress-bar-wrap" aria-label="Прогресс маршрута">
+      <div class="progress-meta">
+        <span>Маршрут • Воронеж</span>
+        <span id="routeCounter">Этап 1</span>
+      </div>
+      <div class="progress-rail">
+        <div class="progress-fill" id="routeFill"></div>
+      </div>
+      <div class="swipe-hint-bar" id="swipeHintBar">
+        <button type="button" class="swipe-nav-btn" id="prevStepBtn">‹ Назад</button>
+        <span>свайп влево / вправо</span>
+        <button type="button" class="swipe-nav-btn" id="nextStepBtn">Дальше ›</button>
+      </div>
+      <div class="route-toast" id="routeToast"></div>
+    </nav>
+
+    <div class="cat-stage">
+      <div class="cat-bubble" id="catBubble">мур ✦</div>
+      <div class="cat-circle" id="catCircle" role="button" tabindex="0" aria-label="Игривый чёрный кот-проводник">
+        <svg class="cat-svg" width="102" height="102" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <!-- Floating sparkles on tap / celebration -->
+          <path class="cat-spark" d="M18 28L20 23L22 28L27 30L22 32L20 37L18 32L13 30L18 28Z" fill="#F3D799"/>
+          <path class="cat-spark" d="M98 18L99.5 14L101 18L105 19.5L101 21L99.5 25L98 21L94 19.5L98 18Z" fill="#D4A853"/>
+          <circle class="cat-spark" cx="22" cy="64" r="2.3" fill="#F3D799"/>
+
+          <!-- Swinging gold star-bell charm that the cat plays with -->
+          <g class="cat-charm-pendulum">
+            <line x1="96" y1="14" x2="96" y2="66" stroke="rgba(212,168,83,0.45)" stroke-width="1.2" stroke-dasharray="2 2"/>
+            <circle cx="96" cy="70" r="5" fill="#D4A853" stroke="#F3D799" stroke-width="1.2"/>
+            <circle cx="94.5" cy="68.5" r="1.4" fill="#FFF7DF"/>
+          </g>
+
+          <!-- Sassy curled animated tail -->
+          <g class="cat-tail-wrap">
+            <path d="M77 93C94 94 107 84 106 70C105 60 98 56 93 61C90 64 92 69 96 68" stroke="#D4A853" stroke-width="3.2" stroke-linecap="round"/>
+          </g>
+
+          <!-- Sleek body + collar -->
+          <g class="cat-body-group">
+            <path d="M37 104C38 87 43 74 51 69H69C76 74 80 87 81 104H37Z" fill="#090B10" stroke="#D4A853" stroke-width="2.2" stroke-linejoin="round"/>
+            <path d="M47 72C53 76 67 76 73 72" stroke="#D4A853" stroke-width="2" stroke-linecap="round"/>
+            <circle cx="60" cy="77.5" r="3" fill="#F3D799"/>
+            <!-- Left grounded paw -->
+            <path d="M46 104C46 98.5 50 96.5 54 98V104" stroke="#D4A853" stroke-width="1.8" stroke-linecap="round" opacity="0.85"/>
+          </g>
+
+          <!-- Playful batting right paw -->
+          <g class="cat-play-paw">
+            <path d="M73 87C79 84 85 79 88 73C89.5 70 86.5 67 83.5 69.5L76 76" fill="#090B10" stroke="#D4A853" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+            <circle cx="85.8" cy="71.6" r="1.1" fill="#F3D799"/>
+          </g>
+
+          <!-- Expressive playful head -->
+          <g class="cat-head-group">
+            <g class="cat-ear-l">
+              <path d="M36 46L30 16L52 33Z" fill="#090B10" stroke="#D4A853" stroke-width="2.2" stroke-linejoin="round"/>
+              <path d="M38 41L34.5 24L47 34Z" fill="rgba(212,168,83,0.28)"/>
+            </g>
+            <g class="cat-ear-r">
+              <path d="M84 46L90 16L68 33Z" fill="#090B10" stroke="#D4A853" stroke-width="2.2" stroke-linejoin="round"/>
+              <path d="M82 41L85.5 24L73 34Z" fill="rgba(212,168,83,0.28)"/>
+            </g>
+
+            <path d="M33 52C33 36 44 29 60 29C76 29 87 36 87 52C87 65 77 73 60 73C43 73 33 65 33 52Z" fill="#090B10" stroke="#D4A853" stroke-width="2.2"/>
+
+            <!-- Soft warm cheeks -->
+            <ellipse class="cat-blush" cx="41" cy="58" rx="4.2" ry="2.2" fill="#D4A853"/>
+            <ellipse class="cat-blush" cx="79" cy="58" rx="4.2" ry="2.2" fill="#D4A853"/>
+
+            <!-- Open playful eyes (right eye winks!) -->
+            <g class="cat-eye-open">
+              <g class="cat-eye-l">
+                <ellipse cx="48" cy="50" rx="6.2" ry="4.8" fill="#D4A853"/>
+                <g class="cat-pupils">
+                  <ellipse cx="48" cy="50" rx="2.2" ry="4" fill="#07080B"/>
+                  <circle cx="46.2" cy="48.2" r="1.25" fill="#FFF7DF"/>
+                </g>
+              </g>
+              <g class="cat-eye-r">
+                <ellipse cx="72" cy="50" rx="6.2" ry="4.8" fill="#D4A853"/>
+                <g class="cat-pupils">
+                  <ellipse cx="72" cy="50" rx="2.2" ry="4" fill="#07080B"/>
+                  <circle cx="70.2" cy="48.2" r="1.25" fill="#FFF7DF"/>
+                </g>
+              </g>
+            </g>
+
+            <!-- Happy purr eyes (^ ^) -->
+            <g class="cat-eye-happy">
+              <path d="M42 51.5C44.8 46.8 51.2 46.8 54 51.5" stroke="#F3D799" stroke-width="2.6" stroke-linecap="round"/>
+              <path d="M66 51.5C68.8 46.8 75.2 46.8 78 51.5" stroke="#F3D799" stroke-width="2.6" stroke-linecap="round"/>
+            </g>
+
+            <!-- Cute nose & cheeky ':3' grin -->
+            <path d="M57 57L60 60L63 57Z" fill="#F3D799"/>
+            <path d="M53.5 62.2C56.2 65 58.6 64 60 61.5C61.4 64 63.8 65 66.5 62.2" stroke="#D4A853" stroke-width="1.65" stroke-linecap="round"/>
+
+            <!-- Whiskers -->
+            <g class="cat-whiskers-l">
+              <path d="M36 56L20 52.5M36 60L21 61M37 64L24 67.5" stroke="#D4A853" stroke-width="1.35" stroke-linecap="round" opacity="0.78"/>
+            </g>
+            <g class="cat-whiskers-r">
+              <path d="M84 56L100 52.5M84 60L99 61M83 64L96 67.5" stroke="#D4A853" stroke-width="1.35" stroke-linecap="round" opacity="0.78"/>
+            </g>
+          </g>
+        </svg>
+      </div>
+    </div>
+
+    <main id="stageContainer" class="stage-wrap"></main>
+
+    <div class="footer-note">19122026</div>
+  </div>
+
+  <!-- Confirmation Modal -->
+  <div class="modal-backdrop" id="confirmModal" role="dialog" aria-modal="true">
+    <div class="modal-box">
+      <h2 class="modal-title" id="modalTitle">Подтвердить выбор?</h2>
+      <p class="modal-desc" id="modalDesc">Точно фиксируем этот вариант?</p>
+      <div class="modal-actions">
+        <button type="button" class="btn-secondary" id="modalCancel">Подумать</button>
+        <button type="button" class="btn-primary" id="modalConfirm">Да, точно</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Earn Hint Modal (Photo Task + Secret Skip Code) -->
+  <div class="modal-backdrop" id="hintModal" role="dialog" aria-modal="true">
+    <div class="modal-box">
+      <div class="stage-label" style="margin-bottom:4px;">Задание на подсказку</div>
+      <h2 class="modal-title" id="hintModalTitle">Заслужить подсказку</h2>
+      <p class="modal-desc" id="hintModalTask"></p>
+      <img id="hintPhotoPreview" class="photo-preview" alt="Снимок">
+      <input type="file" id="hintPhotoInput" accept="image/*" capture="environment" style="display:none;">
+      <button type="button" class="btn-primary" id="takePhotoBtn">Сделать фото и открыть</button>
+      <div class="skip-divider">или код проводника</div>
+      <div class="skip-row">
+        <input type="text" class="code-input" id="skipCodeInput" placeholder="Код" inputmode="numeric" autocomplete="off">
+        <button type="button" class="btn-secondary" id="skipCodeBtn">Открыть</button>
+      </div>
+      <div class="feedback" id="hintModalFb"></div>
+      <button type="button" class="btn-secondary" id="hintModalClose" style="margin-top:4px;">Закрыть</button>
+    </div>
+  </div>
+
+  <!-- Evening Photo Album Modal -->
+  <div class="modal-backdrop" id="albumModal" role="dialog" aria-modal="true">
+    <div class="modal-box">
+      <div class="stage-label" style="margin-bottom:4px;">19.12 • Воронеж</div>
+      <h2 class="modal-title">Кадры вечера</h2>
+      <div class="album-grid" id="albumGrid"></div>
+      <button type="button" class="btn-secondary" id="albumCloseBtn">Закрыть</button>
+    </div>
+  </div>
+
+  <!-- Certificate Preview Modal -->
+  <div class="modal-backdrop" id="postcardModal" role="dialog" aria-modal="true">
+    <div class="modal-box">
+      <div class="stage-label" style="margin-bottom:4px;">19.12.2026 • Воронеж</div>
+      <h2 class="modal-title">Сертификат сделки</h2>
+      <img id="postcardPreviewImg" alt="Сертификат Сделка 19.12" style="width:100%;border-radius:14px;border:1px solid var(--border);margin:6px 0 12px;display:block;">
+      <input type="file" id="certPhotoInput" accept="image/*" style="display:none;">
+      <button type="button" class="btn-secondary" id="certAddPhotoBtn" style="margin-bottom:10px;">+ Добавить фото в сертификат</button>
+      <div class="modal-actions">
+        <button type="button" class="btn-secondary" id="postcardCloseBtn">Закрыть</button>
+        <a class="btn-primary" id="postcardSaveLink" download="sertifikat_19_12_2026.png" style="text-decoration:none;display:inline-flex;align-items:center;justify-content:center;">Скачать</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Secret Bonus Stage Password Modal -->
+  <div class="modal-backdrop" id="bonusModal" role="dialog" aria-modal="true">
+    <div class="modal-box">
+      <div class="stage-label" style="margin-bottom:4px;">Закрытый лот</div>
+      <h2 class="modal-title">Дополнительный этап</h2>
+      <p class="modal-desc">Введи секретный код, чтобы открыть продолжение вечера.</p>
+      <div class="skip-row">
+        <input type="text" class="code-input" id="bonusCodeInput" placeholder="Код" inputmode="numeric" autocomplete="off">
+        <button type="button" class="btn-primary" id="bonusCodeBtn" style="width:auto;padding:10px 16px;">Открыть</button>
+      </div>
+      <div class="feedback" id="bonusModalFb"></div>
+      <button type="button" class="btn-secondary" id="bonusModalClose" style="margin-top:6px;">Закрыть</button>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'deal19_quest_state_v5';
+    const PHOTOS_KEY = 'deal19_quest_photos_v4';
+
+    const ROUTE_POINTS = [
+      { id: 0, lockedMsg: 'Начало маршрута.' },
+      { id: 1, lockedMsg: 'Этот этап откроется после прохождения предыдущего.' },
+      { id: 2, lockedMsg: 'Этот этап откроется после прохождения предыдущего.' },
+      { id: 3, lockedMsg: 'Этот этап откроется после прохождения предыдущего.' },
+      { id: 4, lockedMsg: 'Этот этап откроется после прохождения предыдущего.' }
+    ];
+
+    const HINTS_DATA = {
+      h1a: {
+        label: 'Подсказка 1',
+        task: 'Сделайте быстрое селфи вдвоём по дороге или у красивой витрины. Кот сохранит кадр и откроет подсказку.',
+        text: 'Держим курс на проспект Революции в центре Воронежа. Ищи витрину с цветами, внутри которой варят спешелти-кофе.'
+      },
+      h1b: {
+        label: 'Подсказка 2',
+        task: 'Сфотографируй вечерний проспект или напарника в профиль. Один кадр — и наводка твоя.',
+        text: 'Слово «квартира» по-английски. Небольшая кофейня на первом этаже цветочного на проспекте Революции, 26/28.'
+      },
+      h2a: {
+        label: 'Подсказка 1',
+        task: 'Сделайте кадр со стаканчиками кофе на фоне вечернего проспекта.',
+        text: 'Идём от кофейни по проспекту Революции в сторону площади Ленина. Смотри на металлический каркас уличных качелей — точнее, на самую крайнюю опору в конце.'
+      },
+      h2b: {
+        label: 'Подсказка 2',
+        task: 'Сфоткай самое симпатичное здание рядом на проспекте, и кот даст точную наводку.',
+        text: 'Небольшой бейдж на красном магните, примагничен с обратной стороны крайней металлической стойки в самом конце качелей.'
+      },
+      h3a: {
+        label: 'Подсказка',
+        task: 'Сделайте короткий кадр на улице перед тем, как зайти в тепло.',
+        text: 'В этом же здании крутят кино, и оно совсем недалеко от юрфака. Сам архитектурный стиль — слово из пяти букв.'
+      }
+    };
+
+    const DEFAULT_STATE = {
+      maxStep: 0,
+      viewStep: 0,
+      atTable: false,
+      bonusUnlocked: false,
+      unlockedHints: {},
+      catTipsUnlocked: {},
+      clauses: {
+        route: null,
+        movie: null,
+        best: null,
+        vibe: null
+      },
+      signedAgent: false,
+      signedClient: false,
+      finaleChoice: null
+    };
+
+    function hashCode(str) {
+      let h = 5381;
+      for (let i = 0; i < str.length; i++) {
+        h = ((h << 5) + h) ^ str.charCodeAt(i);
+      }
+      return (h >>> 0).toString(16);
+    }
+
+    const STAGE1_HASHES = ['c2261c96', 'af7a5077'];
+    const STAGE2_HASHES = ['7c71ddae', '573e2449'];
+    const SKIP_HINT_HASH = '7c53ef21';
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return JSON.parse(JSON.stringify(DEFAULT_STATE));
+        const parsed = JSON.parse(raw);
+        return {
+          ...DEFAULT_STATE,
+          ...parsed,
+          unlockedHints: { ...(parsed.unlockedHints || {}) },
+          catTipsUnlocked: { ...(parsed.catTipsUnlocked || {}) },
+          clauses: { ...DEFAULT_STATE.clauses, ...(parsed.clauses || {}) }
+        };
+      } catch (e) {
+        return JSON.parse(JSON.stringify(DEFAULT_STATE));
+      }
+    }
+
+    const IDB_NAME = 'deal19_persistent_db_v1';
+    const IDB_STORE = 'kv';
+    let idbPromise = null;
+
+    function openQuestDB() {
+      if (idbPromise) return idbPromise;
+      idbPromise = new Promise((resolve) => {
+        if (!window.indexedDB) { resolve(null); return; }
+        try {
+          const req = indexedDB.open(IDB_NAME, 1);
+          req.onupgradeneeded = (e) => {
+            const db = e.target.result;
+            if (!db.objectStoreNames.contains(IDB_STORE)) {
+              db.createObjectStore(IDB_STORE);
+            }
+          };
+          req.onsuccess = () => resolve(req.result);
+          req.onerror = () => resolve(null);
+        } catch (e) {
+          resolve(null);
+        }
+      });
+      return idbPromise;
+    }
+
+    async function idbPut(key, value) {
+      const db = await openQuestDB();
+      if (!db) return;
+      return new Promise((resolve) => {
+        try {
+          const tx = db.transaction(IDB_STORE, 'readwrite');
+          tx.objectStore(IDB_STORE).put(value, key);
+          tx.oncomplete = () => resolve(true);
+          tx.onerror = () => resolve(false);
+        } catch (e) {
+          resolve(false);
+        }
+      });
+    }
+
+    async function idbGet(key) {
+      const db = await openQuestDB();
+      if (!db) return null;
+      return new Promise((resolve) => {
+        try {
+          const tx = db.transaction(IDB_STORE, 'readonly');
+          const req = tx.objectStore(IDB_STORE).get(key);
+          req.onsuccess = () => resolve(req.result ?? null);
+          req.onerror = () => resolve(null);
+        } catch (e) {
+          resolve(null);
+        }
+      });
+    }
+
+    function requestPersistentStorage() {
+      try {
+        if (navigator.storage && typeof navigator.storage.persist === 'function') {
+          navigator.storage.persist();
+        }
+      } catch (e) {}
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {}
+      idbPut('state', state);
+    }
+
+    function loadPhotos() {
+      try {
+        const raw = localStorage.getItem(PHOTOS_KEY);
+        return raw ? JSON.parse(raw) : [];
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function savePhotos(list) {
+      idbPut('photos', list);
+      try {
+        localStorage.setItem(PHOTOS_KEY, JSON.stringify(list));
+      } catch (e) {
+        // If localStorage quota is full with big photos, IndexedDB still holds all of them safely
+      }
+    }
+
+    async function hydrateFromIndexedDB() {
+      requestPersistentStorage();
+      const [savedState, savedPhotos] = await Promise.all([
+        idbGet('state'),
+        idbGet('photos')
+      ]);
+      let changed = false;
+      if (savedState && typeof savedState === 'object') {
+        const mergedMax = Math.max(state.maxStep || 0, savedState.maxStep || 0);
+        if (mergedMax > state.maxStep || (!state.atTable && savedState.atTable)) {
+          state = {
+            ...DEFAULT_STATE,
+            ...savedState,
+            unlockedHints: { ...(savedState.unlockedHints || {}), ...(state.unlockedHints || {}) },
+            catTipsUnlocked: { ...(savedState.catTipsUnlocked || {}), ...(state.catTipsUnlocked || {}) },
+            clauses: { ...DEFAULT_STATE.clauses, ...(savedState.clauses || {}), ...(state.clauses || {}) }
+          };
+          changed = true;
+        }
+      }
+      if (Array.isArray(savedPhotos) && savedPhotos.length > 0) {
+        const existingIds = new Set(photos.map(p => p.id));
+        const merged = [...photos];
+        savedPhotos.forEach(p => {
+          if (p && !existingIds.has(p.id)) {
+            merged.push(p);
+            changed = true;
+          }
+        });
+        merged.sort((a, b) => (b.id || 0) - (a.id || 0));
+        photos = merged;
+      }
+      if (changed) {
+        updateAlbumButton();
+        render();
+      }
+    }
+
+    let state = loadState();
+    let photos = loadPhotos();
+    let pendingModalAction = null;
+    let activeHintKey = null;
+    let routeToastTimer = null;
+
+    function updateAlbumButton() {
+      const btn = document.getElementById('albumBtn');
+      if (!btn) return;
+      if (photos.length > 0) {
+        btn.style.display = 'inline-block';
+        btn.textContent = `Альбом (${photos.length})`;
+      } else {
+        btn.style.display = 'none';
+      }
+    }
+
+    function haptic(pattern) {
+      try {
+        if (navigator && typeof navigator.vibrate === 'function') {
+          navigator.vibrate(pattern);
+        }
+      } catch (e) {}
+    }
+
+    const WRONG_CODE_QUIPS = {
+      empty: ['пусто же!', 'а код ввести?', 'телепатия не работает'],
+      s1: ['не мухлюй!', 'мимо — смотри конверт', 'угадать не прокатит', 'кот всё видит'],
+      s2: ['не мухлюй!', 'мимо — проверь магнит', 'хитрить не выйдет', 'глаз-алмаз, но код не тот'],
+      secret: ['не-а, не тот код', 'не мухлюй!', 'секрет не взломан']
+    };
+    const wrongQuipCursor = { empty: 0, s1: 0, s2: 0, secret: 0 };
+
+    function nextWrongQuip(bucket) {
+      const list = WRONG_CODE_QUIPS[bucket] || WRONG_CODE_QUIPS.s1;
+      const msg = list[wrongQuipCursor[bucket] % list.length];
+      wrongQuipCursor[bucket] = (wrongQuipCursor[bucket] || 0) + 1;
+      return msg;
+    }
+
+    function triggerCatCelebrate(quip) {
+      haptic([22, 30, 45]);
+      const cat = document.getElementById('catCircle');
+      if (cat) {
+        cat.classList.remove('celebrate', 'grumpy');
+        void cat.offsetWidth;
+        cat.classList.add('celebrate');
+        setTimeout(() => cat.classList.remove('celebrate'), 850);
+      }
+      if (quip) showCatBubble(quip, 1700);
+    }
+
+    function triggerCatGrumpy(bucket) {
+      haptic([35, 40, 35]);
+      const cat = document.getElementById('catCircle');
+      if (cat) {
+        cat.classList.remove('grumpy', 'purr', 'celebrate');
+        void cat.offsetWidth;
+        cat.classList.add('grumpy');
+        setTimeout(() => cat.classList.remove('grumpy'), 550);
+      }
+      showCatBubble(nextWrongQuip(bucket), 1700);
+    }
+
+    const CAT_SECRET_TIPS = {
+      1: 'Когда найдёшь место, просто подойди к бариста и спроси — для тебя там оставили конверт. Внутри лежит код доступа.',
+      2: 'Пройдитесь от кофейни по проспекту Революции в сторону площади Ленина до уличных качелей. Магнитный тайник закреплён на одной из крайних металлических опор в самом конце.',
+      3: 'Ориентируйся не на саму площадь Ленина, а на вход ближе к юрфаку — рядом со зданием, где крутят кино.'
+    };
+
+    const CAT_QUIPS = ['мур ✦', 'не отвлекайся!', 'тепло-тепло...', 'угадаешь?', 'ловлю удачу ✦', 'погнали дальше'];
+    let catQuipIdx = 0;
+    let catBubbleTimer = null;
+    const catPetCounts = {};
+
+    function showCatBubble(msg, ms = 1450) {
+      const bubble = document.getElementById('catBubble');
+      if (!bubble) return;
+      bubble.textContent = msg;
+      bubble.classList.add('show');
+      if (catBubbleTimer) clearTimeout(catBubbleTimer);
+      catBubbleTimer = setTimeout(() => bubble.classList.remove('show'), ms);
+    }
+
+    function renderCatSecretTip(stepId) {
+      if (!state.catTipsUnlocked || !state.catTipsUnlocked[stepId] || !CAT_SECRET_TIPS[stepId]) return '';
+      return `
+        <div class="cat-secret-tip">
+          <strong>Шёпот кота ✦</strong>
+          ${CAT_SECRET_TIPS[stepId]}
+        </div>
+      `;
+    }
+
+    function triggerCatPurr() {
+      haptic(18);
+      const cat = document.getElementById('catCircle');
+      if (!cat) return;
+      cat.classList.remove('purr');
+      void cat.offsetWidth;
+      cat.classList.add('purr');
+      setTimeout(() => cat.classList.remove('purr'), 900);
+
+      const step = state.viewStep;
+      const canUnlockTip = Boolean(CAT_SECRET_TIPS[step]) && !(step === 3 && state.atTable) && !(state.catTipsUnlocked && state.catTipsUnlocked[step]);
+
+      if (canUnlockTip) {
+        catPetCounts[step] = (catPetCounts[step] || 0) + 1;
+        if (catPetCounts[step] === 1) {
+          showCatBubble('мур ✦ погладь ещё...');
+        } else if (catPetCounts[step] === 2) {
+          showCatBubble('ещё разок — и шепну...');
+        } else {
+          state.catTipsUnlocked[step] = true;
+          saveState();
+          triggerCatCelebrate();
+          showCatBubble('ладно, держи секрет ✦', 1800);
+          setTimeout(() => render(), 260);
+        }
+        return;
+      }
+
+      showCatBubble(CAT_QUIPS[catQuipIdx % CAT_QUIPS.length]);
+      catQuipIdx += 1;
+    }
+
+    function openConfirmModal(title, desc, onConfirm) {
+      document.getElementById('modalTitle').textContent = title;
+      document.getElementById('modalDesc').textContent = desc;
+      pendingModalAction = onConfirm;
+      document.getElementById('confirmModal').classList.add('open');
+    }
+
+    function closeConfirmModal() {
+      pendingModalAction = null;
+      document.getElementById('confirmModal').classList.remove('open');
+    }
+
+    document.getElementById('modalCancel').addEventListener('click', closeConfirmModal);
+    document.getElementById('modalConfirm').addEventListener('click', () => {
+      const fn = pendingModalAction;
+      closeConfirmModal();
+      if (typeof fn === 'function') fn();
+    });
+
+    /* Earn Hint Modal Logic */
+    function openHintModal(hintKey) {
+      const info = HINTS_DATA[hintKey];
+      if (!info) return;
+      activeHintKey = hintKey;
+      document.getElementById('hintModalTitle').textContent = info.label;
+      document.getElementById('hintModalTask').textContent = info.task;
+      document.getElementById('skipCodeInput').value = '';
+      document.getElementById('hintModalFb').textContent = '';
+      document.getElementById('hintModalFb').className = 'feedback';
+      const prev = document.getElementById('hintPhotoPreview');
+      prev.classList.remove('visible');
+      prev.removeAttribute('src');
+      document.getElementById('hintModal').classList.add('open');
+    }
+
+    function closeHintModal() {
+      activeHintKey = null;
+      document.getElementById('hintModal').classList.remove('open');
+    }
+
+    function unlockActiveHint(msg) {
+      if (!activeHintKey) return;
+      state.unlockedHints[activeHintKey] = true;
+      saveState();
+      const fb = document.getElementById('hintModalFb');
+      fb.className = 'feedback ok';
+      fb.textContent = msg;
+      triggerCatCelebrate();
+      setTimeout(() => {
+        closeHintModal();
+        render();
+      }, 650);
+    }
+
+    document.getElementById('hintModalClose').addEventListener('click', closeHintModal);
+
+    document.getElementById('takePhotoBtn').addEventListener('click', () => {
+      const fileInput = document.getElementById('hintPhotoInput');
+      fileInput.value = '';
+      fileInput.click();
+    });
+
+    document.getElementById('hintPhotoInput').addEventListener('change', (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        const img = new Image();
+        img.onload = () => {
+          const maxW = 900;
+          const scale = img.width > maxW ? (maxW / img.width) : 1;
+          const canvas = document.createElement('canvas');
+          canvas.width = Math.round(img.width * scale);
+          canvas.height = Math.round(img.height * scale);
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+          const dataUrl = canvas.toDataURL('image/jpeg', 0.78);
+
+          const prev = document.getElementById('hintPhotoPreview');
+          prev.src = dataUrl;
+          prev.classList.add('visible');
+
+          const now = new Date();
+          const timeStr = now.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
+          photos.unshift({
+            id: Date.now(),
+            time: timeStr,
+            label: (HINTS_DATA[activeHintKey] && HINTS_DATA[activeHintKey].label) || 'Кадр',
+            dataUrl
+          });
+          savePhotos(photos);
+          updateAlbumButton();
+          unlockActiveHint('Кот принял кадр ✓ Открываю подсказку...');
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    });
+
+    function checkSkipCode() {
+      const val = normalizeCode(document.getElementById('skipCodeInput').value);
+      const fb = document.getElementById('hintModalFb');
+      if (hashCode(val) === SKIP_HINT_HASH) {
+        unlockActiveHint('Код принят ✓ Открываю подсказку...');
+      } else {
+        fb.className = 'feedback err';
+        fb.textContent = val ? 'Не мухлюй — код проводника другой.' : 'Сначала введи код.';
+        triggerCatGrumpy(val ? 'secret' : 'empty');
+      }
+    }
+
+    document.getElementById('skipCodeBtn').addEventListener('click', checkSkipCode);
+    document.getElementById('skipCodeInput').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') checkSkipCode();
+    });
+
+    /* Album Modal */
+    document.getElementById('albumBtn').addEventListener('click', () => {
+      const grid = document.getElementById('albumGrid');
+      if (!photos.length) {
+        grid.innerHTML = '<p class="modal-desc">Пока нет сохранённых кадров.</p>';
+      } else {
+        grid.innerHTML = photos.map((p, idx) => `
+          <div class="album-item">
+            <img src="${p.dataUrl}" alt="Кадр ${idx + 1}">
+            <div class="album-meta">
+              <span>${p.label} • ${p.time}</span>
+              <a class="album-dl" href="${p.dataUrl}" download="deal19_photo_${idx + 1}.jpg">Скачать</a>
+            </div>
+          </div>
+        `).join('');
+      }
+      document.getElementById('albumModal').classList.add('open');
+    });
+
+    document.getElementById('albumCloseBtn').addEventListener('click', () => {
+      document.getElementById('albumModal').classList.remove('open');
+    });
+
+    /* Bonus Stage Modal */
+    function openBonusModal() {
+      document.getElementById('bonusCodeInput').value = '';
+      document.getElementById('bonusModalFb').textContent = '';
+      document.getElementById('bonusModalFb').className = 'feedback';
+      document.getElementById('bonusModal').classList.add('open');
+    }
+
+    function closeBonusModal() {
+      document.getElementById('bonusModal').classList.remove('open');
+    }
+
+    function checkBonusCode() {
+      const val = normalizeCode(document.getElementById('bonusCodeInput').value);
+      const fb = document.getElementById('bonusModalFb');
+      if (hashCode(val) === SKIP_HINT_HASH) {
+        fb.className = 'feedback ok';
+        fb.textContent = 'Доступ открыт ✓';
+        state.bonusUnlocked = true;
+        saveState();
+        triggerCatCelebrate();
+        setTimeout(() => {
+          closeBonusModal();
+          render();
+        }, 500);
+      } else {
+        fb.className = 'feedback err';
+        fb.textContent = val ? 'Не мухлюй — секретный код другой.' : 'Сначала введи код.';
+        triggerCatGrumpy(val ? 'secret' : 'empty');
+      }
+    }
+
+    document.getElementById('bonusModalClose').addEventListener('click', closeBonusModal);
+    document.getElementById('bonusCodeBtn').addEventListener('click', checkBonusCode);
+    document.getElementById('bonusCodeInput').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') checkBonusCode();
+    });
+
+    function showRouteToast(text) {
+      const el = document.getElementById('routeToast');
+      if (!el) return;
+      el.textContent = text;
+      el.classList.add('visible');
+      if (routeToastTimer) clearTimeout(routeToastTimer);
+      routeToastTimer = setTimeout(() => {
+        el.classList.remove('visible');
+      }, 3200);
+    }
+
+    function renderRouteMap() {
+      const fill = document.getElementById('routeFill');
+      const counter = document.getElementById('routeCounter');
+      const swipeBar = document.getElementById('swipeHintBar');
+      const prevBtn = document.getElementById('prevStepBtn');
+      const nextBtn = document.getElementById('nextStepBtn');
+      if (!fill || !counter) return;
+
+      counter.textContent = `Этап ${state.viewStep + 1}`;
+      fill.style.width = `${((state.viewStep + 1) / 5) * 100}%`;
+
+      if (swipeBar && prevBtn && nextBtn) {
+        if (state.maxStep > 0) {
+          swipeBar.classList.add('visible');
+          prevBtn.disabled = state.viewStep <= 0;
+          nextBtn.disabled = state.viewStep >= state.maxStep;
+        } else {
+          swipeBar.classList.remove('visible');
+        }
+      }
+    }
+
+    function normalizeCode(val) {
+      return (val || '').trim().toUpperCase().replace(/[\s\-_]+/g, '');
+    }
+
+    function switchViewStep(nextStep, isAdvance) {
+      const wrap = document.getElementById('stageContainer');
+      const prevView = state.viewStep;
+      const goingForward = nextStep >= prevView;
+
+      if (isAdvance && nextStep > state.maxStep) {
+        state.maxStep = nextStep;
+      }
+      state.viewStep = nextStep;
+      saveState();
+
+      if (wrap) {
+        wrap.classList.add(goingForward ? 'leaving-left' : 'leaving-right');
+      }
+      renderRouteMap();
+      if (isAdvance) triggerCatCelebrate();
+
+      setTimeout(() => {
+        render();
+        if (wrap) {
+          wrap.classList.remove('leaving-left', 'leaving-right');
+        }
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }, 220);
+    }
+
+    function initSwipeAndCatInteractions() {
+      const cat = document.getElementById('catCircle');
+      if (cat) {
+        cat.addEventListener('click', triggerCatPurr);
+      }
+      const prevBtn = document.getElementById('prevStepBtn');
+      const nextBtn = document.getElementById('nextStepBtn');
+      if (prevBtn) {
+        prevBtn.addEventListener('click', () => {
+          if (state.viewStep > 0) switchViewStep(state.viewStep - 1, false);
+        });
+      }
+      if (nextBtn) {
+        nextBtn.addEventListener('click', () => {
+          if (state.viewStep < state.maxStep) switchViewStep(state.viewStep + 1, false);
+        });
+      }
+
+      let startX = 0;
+      let startY = 0;
+      let tracking = false;
+      const shell = document.querySelector('.app-shell');
+      if (!shell) return;
+
+      shell.addEventListener('touchstart', (e) => {
+        if (!e.touches || e.touches.length !== 1) return;
+        const tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : '';
+        if (tag === 'input' || tag === 'textarea') return;
+        startX = e.touches[0].clientX;
+        startY = e.touches[0].clientY;
+        tracking = true;
+      }, { passive: true });
+
+      shell.addEventListener('touchend', (e) => {
+        if (!tracking || !e.changedTouches || !e.changedTouches.length) return;
+        tracking = false;
+        const dx = e.changedTouches[0].clientX - startX;
+        const dy = e.changedTouches[0].clientY - startY;
+        if (Math.abs(dx) < 58 || Math.abs(dx) < Math.abs(dy) * 1.25) return;
+
+        if (dx > 0) {
+          // Swipe right -> previous stage
+          if (state.viewStep > 0) {
+            switchViewStep(state.viewStep - 1, false);
+          }
+        } else {
+          // Swipe left -> next unlocked stage
+          if (state.viewStep < state.maxStep) {
+            switchViewStep(state.viewStep + 1, false);
+          } else if (state.viewStep < 4) {
+            const wrap = document.getElementById('stageContainer');
+            if (wrap) {
+              wrap.classList.remove('bump-left');
+              void wrap.offsetWidth;
+              wrap.classList.add('bump-left');
+            }
+            showRouteToast('Следующий этап откроется после прохождения текущего.');
+          }
+        }
+      }, { passive: true });
+    }
+
+    function passedBannerHtml(stepId) {
+      if (stepId >= state.maxStep) return '';
+      return `
+        <div class="passed-banner">
+          <span>Этот этап уже пройден</span>
+          <button type="button" id="returnActiveBtn">К текущей точке</button>
+        </div>
+      `;
+    }
+
+    function bindReturnActive() {
+      const btn = document.getElementById('returnActiveBtn');
+      if (btn) {
+        btn.addEventListener('click', () => switchViewStep(state.maxStep, false));
+      }
+    }
+
+    function renderHintsBlock(keys) {
+      const buttons = keys.map(k => {
+        const unlocked = Boolean(state.unlockedHints[k]);
+        const label = HINTS_DATA[k].label;
+        return `<button type="button" class="hint-toggle ${unlocked ? 'unlocked' : ''}" data-hint-key="${k}">
+          ${unlocked ? `✓ ${label}` : `🔒 ${label}`}
+        </button>`;
+      }).join('');
+
+      const texts = keys
+        .filter(k => state.unlockedHints[k])
+        .map(k => `<div class="hint-text"><strong>${HINTS_DATA[k].label}</strong>${HINTS_DATA[k].text}</div>`)
+        .join('');
+
+      return `
+        <div class="hints-wrap">
+          <div class="hint-btn-row">${buttons}</div>
+          ${texts}
+        </div>
+      `;
+    }
+
+    function bindHintButtons(root) {
+      root.querySelectorAll('[data-hint-key]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const key = btn.dataset.hintKey;
+          if (!state.unlockedHints[key]) {
+            openHintModal(key);
+          }
+        });
+      });
+    }
+
+    function render() {
+      updateAlbumButton();
+      renderRouteMap();
+      const root = document.getElementById('stageContainer');
+      if (!root) return;
+
+      const step = state.viewStep;
+
+      if (step === 0) {
+        root.innerHTML = `
+          <section class="card">
+            ${passedBannerHtml(0)}
+            <div class="stage-label">Этап 01 • Входящая заявка</div>
+            <h1>Вечерний маршрут</h1>
+            <p class="speech">
+              Вечер добрый. В профессиональный праздник упала необычная заявка: провести сделку от первого показа до выдачи ключей за один вечер в центре Воронежа.
+            </p>
+            <div class="clue-box">
+              <strong>Вводные</strong>
+              Кот ведёт от точки к точке. Подсказки по дороге можно заслужить кадром вдвоём, а если хорошо погладить кота — иногда он шепчет секретный совет.
+            </div>
+            <button type="button" class="btn-primary" id="acceptBtn">
+              ${state.maxStep > 0 ? 'Перейти к Объекту № 1' : 'Взять заявку в работу'}
+            </button>
+          </section>
+        `;
+        bindReturnActive();
+        document.getElementById('acceptBtn').addEventListener('click', () => switchViewStep(1, true));
+        return;
+      }
+
+      if (step === 1) {
+        root.innerHTML = `
+          <section class="card">
+            ${passedBannerHtml(1)}
+            <div class="stage-label">Этап 02 • Выезд на осмотр</div>
+            <h1>Объект № 1</h1>
+            <div class="clue-box">
+              <strong>Загадка от кота</strong>
+              Держим курс от сквера по проспекту Революции. В Англии так называют то, что ты видишь каждый день в объявлениях, но здесь за этим словом прячется не подъезд, а запах свежего зерна и живых букетов. Четыре латинские буквы и точка в конце.
+            </div>
+            ${renderCatSecretTip(1)}
+            <div class="input-row">
+              <input type="text" class="code-input" id="codeInput1" placeholder="Введите код" autocomplete="off">
+            </div>
+            <div class="feedback" id="feedback1"></div>
+            <button type="button" class="btn-primary" id="checkCode1">Подтвердить осмотр</button>
+            ${renderHintsBlock(['h1a', 'h1b'])}
+          </section>
+        `;
+        bindReturnActive();
+        bindHintButtons(root);
+
+        const input = document.getElementById('codeInput1');
+        const fb = document.getElementById('feedback1');
+        const check = () => {
+          const v = normalizeCode(input.value);
+          if (!v) {
+            fb.className = 'feedback err';
+            fb.textContent = 'Сначала введи код из конверта.';
+            triggerCatGrumpy('empty');
+            return;
+          }
+          if (STAGE1_HASHES.includes(hashCode(v))) {
+            fb.className = 'feedback ok';
+            fb.textContent = 'Осмотр пройден. Кот ведёт дальше...';
+            triggerCatCelebrate('чётко! идём дальше ✦');
+            setTimeout(() => switchViewStep(2, true), 580);
+          } else {
+            fb.className = 'feedback err';
+            fb.textContent = 'Не мухлюй — проверь код на карточке из конверта.';
+            triggerCatGrumpy('s1');
+          }
+        };
+        document.getElementById('checkCode1').addEventListener('click', check);
+        input.addEventListener('keydown', (e) => { if (e.key === 'Enter') check(); });
+        return;
+      }
+
+      if (step === 2) {
+        root.innerHTML = `
+          <section class="card">
+            ${passedBannerHtml(2)}
+            <div class="stage-label">Этап 03 • Юридическая проверка</div>
+            <h1>Скрытый тайник</h1>
+            <div class="clue-box">
+              <strong>Загадка от кота</strong>
+              Выходим из кофейни и идём дальше по проспекту Революции в сторону площади Ленина. Этот код не отдаст ни один человек: он держится на чистой физике, не боится декабрьского ветра и прячется на железной раме там, где по пути можно немного покачаться и выдохнуть.
+            </div>
+            ${renderCatSecretTip(2)}
+            <div class="input-row">
+              <input type="text" class="code-input" id="codeInput2" placeholder="Введите код" autocomplete="off">
+            </div>
+            <div class="feedback" id="feedback2"></div>
+            <button type="button" class="btn-primary" id="checkCode2">Зафиксировать проверку</button>
+            ${renderHintsBlock(['h2a', 'h2b'])}
+          </section>
+        `;
+        bindReturnActive();
+        bindHintButtons(root);
+
+        const input = document.getElementById('codeInput2');
+        const fb = document.getElementById('feedback2');
+        const check = () => {
+          const v = normalizeCode(input.value);
+          if (!v) {
+            fb.className = 'feedback err';
+            fb.textContent = 'Сначала введи код с тайника.';
+            triggerCatGrumpy('empty');
+            return;
+          }
+          if (STAGE2_HASHES.includes(hashCode(v))) {
+            fb.className = 'feedback ok';
+            fb.textContent = 'Проверка пройдена. Идём в тепло...';
+            triggerCatCelebrate('нашла! идём греться ✦');
+            setTimeout(() => switchViewStep(3, true), 580);
+          } else {
+            fb.className = 'feedback err';
+            fb.textContent = 'Не мухлюй — загляни в карточку с магнитного тайника.';
+            triggerCatGrumpy('s2');
+          }
+        };
+        document.getElementById('checkCode2').addEventListener('click', check);
+        input.addEventListener('keydown', (e) => { if (e.key === 'Enter') check(); });
+        return;
+      }
+
+      if (step === 3) {
+        if (!state.atTable) {
+          root.innerHTML = `
+            <section class="card">
+              ${passedBannerHtml(3)}
+              <div class="stage-label">Этап 04 • Переговоры в тепле</div>
+              <h1>Курс на тёплую точку</h1>
+              <div class="clue-box">
+                <strong>Загадка от кота</strong>
+                С улицы пора в тепло. Идём в сторону, недалёкую от юрфака: нам нужно место, в названии которого зашифрован величественный архитектурный стиль с колоннами и парадным размахом. Стол уже ждёт.
+              </div>
+              ${renderCatSecretTip(3)}
+              <button type="button" class="btn-primary" id="arrivedTableBtn">Мы уже за столом</button>
+              ${renderHintsBlock(['h3a'])}
+            </section>
+          `;
+          bindReturnActive();
+          bindHintButtons(root);
+          document.getElementById('arrivedTableBtn').addEventListener('click', () => {
+            openConfirmModal(
+              'Точно уже пришли?',
+              'Вы уже дошли до места и сели за стол? Назад к загадке возвращаться не придётся.',
+              () => {
+                state.atTable = true;
+                saveState();
+                triggerCatCelebrate();
+                render();
+              }
+            );
+          });
+          return;
+        }
+
+        const allPicked = Object.values(state.clauses).every(Boolean);
+        const bothSigned = state.signedAgent && state.signedClient;
+
+        root.innerHTML = `
+          <section class="card">
+            ${passedBannerHtml(3)}
+            <div class="stage-label">Этап 04 • Переговоры в тепле</div>
+            <h1>Согласование условий</h1>
+            <p class="speech">
+              Пока ждёте заказ, подведите итоги маршрута. Отвечать честно — кот всё видит.
+            </p>
+            <div class="clauses">
+              <div class="clause-item">
+                <div class="clause-title">1. Где сегодня было атмосфернее всего?</div>
+                <div class="clause-opts">
+                  <button type="button" class="opt-btn ${state.clauses.route === 'wow' ? 'selected' : ''}" data-key="route" data-val="wow">Кофе среди цветов в flat.</button>
+                  <button type="button" class="opt-btn ${state.clauses.route === 'fun' ? 'selected' : ''}" data-key="route" data-val="fun">Охота за тайником на качелях</button>
+                </div>
+              </div>
+              <div class="clause-item">
+                <div class="clause-title">2. Какая загадка заставила реально поломать голову?</div>
+                <div class="clause-opts">
+                  <button type="button" class="opt-btn ${state.clauses.movie === 'detective' ? 'selected' : ''}" data-key="movie" data-val="detective">Первая — с квартирой и зерном</button>
+                  <button type="button" class="opt-btn ${state.clauses.movie === 'comedy' ? 'selected' : ''}" data-key="movie" data-val="comedy">Финальная — про стиль и площадь</button>
+                </div>
+              </div>
+              <div class="clause-item">
+                <div class="clause-title">3. Главный вопрос прямо сейчас: что хочется заказать?</div>
+                <div class="clause-opts">
+                  <button type="button" class="opt-btn ${state.clauses.best === 'quest' ? 'selected' : ''}" data-key="best" data-val="quest">Нормально поесть — нагуляли аппетит</button>
+                  <button type="button" class="opt-btn ${state.clauses.best === 'company' ? 'selected' : ''}" data-key="best" data-val="company">Сначала бокал, с едой разберёмся</button>
+                </div>
+              </div>
+              <div class="clause-item">
+                <div class="clause-title">4. Честно: кто сегодня реально вытащил квест?</div>
+                <div class="clause-opts">
+                  <button type="button" class="opt-btn ${state.clauses.vibe === 'more' ? 'selected' : ''}" data-key="vibe" data-val="more">Я, конечно — и без вариантов</button>
+                  <button type="button" class="opt-btn ${state.clauses.vibe === 'chill' ? 'selected' : ''}" data-key="vibe" data-val="chill">Ладно, команда сработала чётко</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="stage-label" style="margin-top:8px;">Подписи сторон</div>
+            <div class="sign-grid">
+              <button type="button" class="sign-pad ${state.signedAgent ? 'signed' : ''}" id="signAgent">
+                ${state.signedAgent ? '✓ Подписано (агент)' : 'Подпись агента'}
+              </button>
+              <button type="button" class="sign-pad ${state.signedClient ? 'signed' : ''}" id="signClient">
+                ${state.signedClient ? '✓ Подписано (сторона 2)' : 'Вторая подпись'}
+              </button>
+            </div>
+
+            <div class="stamp ${allPicked && bothSigned ? 'visible' : ''}" id="dealStamp">
+              СДЕЛКА СОГЛАСОВАНА
+            </div>
+
+            <div style="margin-top:16px;">
+              <button type="button" class="btn-primary" id="toFinaleBtn" ${allPicked && bothSigned ? '' : 'disabled'}>
+                Перейти к выдаче ключей
+              </button>
+            </div>
+          </section>
+        `;
+        bindReturnActive();
+
+        root.querySelectorAll('.opt-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.clauses[btn.dataset.key] = btn.dataset.val;
+            saveState();
+            render();
+          });
+        });
+
+        document.getElementById('signAgent').addEventListener('click', () => {
+          state.signedAgent = !state.signedAgent;
+          haptic(state.signedAgent ? [20, 25, 35] : 15);
+          saveState();
+          render();
+        });
+
+        document.getElementById('signClient').addEventListener('click', () => {
+          state.signedClient = !state.signedClient;
+          haptic(state.signedClient ? [20, 25, 35] : 15);
+          saveState();
+          render();
+        });
+
+        document.getElementById('toFinaleBtn').addEventListener('click', () => {
+          openConfirmModal(
+            'Закрываем сделку?',
+            'Все пункты точно выбраны и подписаны? Переходим к финалу.',
+            () => switchViewStep(4, true)
+          );
+        });
+        return;
+      }
+
+      if (step === 4) {
+        if (!state.bonusUnlocked) {
+          root.innerHTML = `
+            <section class="card">
+              <div class="stage-label">Финал • Выдача ключей</div>
+              <h1>Сделка закрыта</h1>
+              <p class="speech">
+                Все этапы пройдены, маршрут закрыт. С Днём риелтора — пусть в жизни всегда находятся самые удачные места, ключи и люди.
+              </p>
+              <div class="finale-cat-hero" aria-label="Праздничный кот с ключом">
+                <svg width="136" height="120" viewBox="0 0 140 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <path class="finale-sparkle" d="M24 28L26.5 22L29 28L35 30.5L29 33L26.5 39L24 33L18 30.5L24 28Z" fill="#D4A853"/>
+                  <path class="finale-sparkle s2" d="M112 22L114 17L116 22L121 24L116 26L114 31L112 26L107 24L112 22Z" fill="#F3D799"/>
+                  <circle class="finale-sparkle s3" cx="118" cy="64" r="2.6" fill="#D4A853"/>
+                  <circle class="finale-sparkle s2" cx="22" cy="70" r="2.2" fill="#F3D799"/>
+                  <ellipse cx="70" cy="108" rx="34" ry="5" fill="#D4A853" opacity="0.16"/>
+                  <g class="cat-tail">
+                    <path d="M90 96C106 95 113 84 109 73C106 66 99 65 96 70" stroke="#D4A853" stroke-width="2.6" stroke-linecap="round"/>
+                  </g>
+                  <path d="M47 46L40 18L62 33Z" fill="#07080B" stroke="#D4A853" stroke-width="2.2" stroke-linejoin="round"/>
+                  <path d="M93 46L100 18L78 33Z" fill="#07080B" stroke="#D4A853" stroke-width="2.2" stroke-linejoin="round"/>
+                  <path d="M45 50C45 35 56 28 70 28C84 28 95 35 95 50C95 61 88 68 80 71C86 78 90 88 91 102H49C50 88 54 78 60 71C52 68 45 61 45 50Z" fill="#07080B" stroke="#D4A853" stroke-width="2.2"/>
+                  <path d="M55 49C57.5 45.5 62.5 45.5 65 49" stroke="#D4A853" stroke-width="2.4" stroke-linecap="round"/>
+                  <path d="M75 49C77.5 45.5 82.5 45.5 85 49" stroke="#D4A853" stroke-width="2.4" stroke-linecap="round"/>
+                  <path d="M67.5 55.5L70 58L72.5 55.5Z" fill="#D4A853"/>
+                  <path d="M65 61C67.5 63.5 72.5 63.5 75 61" stroke="#D4A853" stroke-width="1.8" stroke-linecap="round"/>
+                  <path d="M48 54L36 52M48 58L37 59M92 54L104 52M92 58L103 59" stroke="#D4A853" stroke-width="1.4" stroke-linecap="round" opacity="0.65"/>
+                  <g class="finale-paw">
+                    <path d="M84 79C91 74 96 67 95 61C94 57 89 56 86 60L79 71" fill="#07080B" stroke="#D4A853" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+                    <circle cx="98" cy="52" r="5.5" stroke="#F3D799" stroke-width="2" fill="#0B0D12"/>
+                    <path d="M103 52H115M111 52V56M114 52V55" stroke="#F3D799" stroke-width="2" stroke-linecap="round"/>
+                  </g>
+                </svg>
+              </div>
+              <div class="clue-box">
+                <strong>Выдача ключей ✦</strong>
+                Ни одна сделка не считается закрытой без символа на ключи. Подними глаза от телефона — ты честно заслужила свой приз.
+              </div>
+              <div class="stamp visible">
+                СДЕЛКА № 19.12 ЗАКРЫТА ✓
+              </div>
+              <div style="margin-top:16px;">
+                <button type="button" class="btn-secondary" id="downloadPostcardBtn">Открыть сертификат с фото</button>
+              </div>
+            </section>
+            <div class="secret-cat-wrap">
+              <button type="button" class="secret-cat-btn" id="openBonusBtn" aria-label="Секретный этап">
+                <svg width="20" height="20" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <path d="M26 44L20 18L42 32Z" fill="#07080B" stroke="#D4A853" stroke-width="4" stroke-linejoin="round"/>
+                  <path d="M74 44L80 18L58 32Z" fill="#07080B" stroke="#D4A853" stroke-width="4" stroke-linejoin="round"/>
+                  <ellipse cx="50" cy="56" rx="28" ry="23" fill="#07080B" stroke="#D4A853" stroke-width="4"/>
+                  <circle cx="40" cy="53" r="4" fill="#D4A853"/>
+                  <circle cx="60" cy="53" r="4" fill="#D4A853"/>
+                  <path d="M46 62L50 66L54 62Z" fill="#D4A853"/>
+                </svg>
+              </button>
+            </div>
+          `;
+          document.getElementById('openBonusBtn').addEventListener('click', openBonusModal);
+          const dlBtn = document.getElementById('downloadPostcardBtn');
+          if (dlBtn) {
+            dlBtn.addEventListener('click', () => {
+              haptic([25, 35, 50]);
+              downloadMemoryPostcard();
+              triggerCatCelebrate('открытка готова ✦');
+            });
+          }
+          return;
+        }
+
+        const northHtml = `
+          <strong>Тест-драйв объекта «Север» открыт</strong><br>
+          Объект со скандинавскими видами уже ждёт: напитки охлаждаются, дым наготове, два геймпада заряжены. Поехали закрывать вечер красиво.
+        `;
+        const laterHtml = `
+          <strong>Лот в резерве</strong><br>
+          Объект «Север» со скандинавскими видами остаётся за тобой на следующий показ. Отличный вышел вечер, с праздником.
+        `;
+
+        root.innerHTML = `
+          <section class="card">
+            <div class="stage-label">Доп. этап • Закрытый лот</div>
+            <h1>Тест-драйв объекта «Север»</h1>
+            <p class="speech">
+              Если этого вечера оказалось мало, в запасе есть ещё один вариант — объект «Север» со скандинавскими видами.
+            </p>
+            <div class="clue-box">
+              <strong>Как поступим дальше?</strong>
+              Можем поехать на тест-драйв прямо сейчас или оставить показ на другой день. Выбор за тобой.
+            </div>
+            <div class="choice-stack">
+              <button type="button" class="btn-primary" id="chooseNorth">Отметить сделку на объекте «Север»</button>
+              <button type="button" class="btn-secondary" id="chooseLater">Оставить тест-драйв на другой день</button>
+            </div>
+            <div class="finale-card ${state.finaleChoice ? 'visible' : ''}" id="finaleBox">
+              ${state.finaleChoice === 'north' ? northHtml : (state.finaleChoice === 'later' ? laterHtml : '')}
+            </div>
+          </section>
+        `;
+
+        document.getElementById('chooseNorth').addEventListener('click', () => {
+          openConfirmModal(
+            'Точно фиксируем этот выбор?',
+            'Едем на тест-драйв объекта «Север» со скандинавскими видами?',
+            () => {
+              state.finaleChoice = 'north';
+              saveState();
+              triggerCatCelebrate();
+              render();
+            }
+          );
+        });
+        document.getElementById('chooseLater').addEventListener('click', () => {
+          openConfirmModal(
+            'Точно фиксируем этот выбор?',
+            'Оставляем тест-драйв объекта «Север» на другой день?',
+            () => {
+              state.finaleChoice = 'later';
+              saveState();
+              render();
+            }
+          );
+        });
+      }
+    }
+
+    document.getElementById('resetBtn').addEventListener('click', () => {
+      openConfirmModal(
+        'Сбросить прогресс?',
+        'Маршрут начнётся заново с первого этапа.',
+        () => {
+          state = JSON.parse(JSON.stringify(DEFAULT_STATE));
+          saveState();
+          render();
+        }
+      );
+    });
+
+    function loadImageAsync(src) {
+      return new Promise((resolve) => {
+        const img = new Image();
+        img.onload = () => resolve(img);
+        img.onerror = () => resolve(null);
+        img.src = src;
+      });
+    }
+
+    function drawCoverImage(ctx, img, x, y, w, h, radius) {
+      ctx.save();
+      ctx.beginPath();
+      ctx.roundRect(x, y, w, h, radius);
+      ctx.clip();
+      const scale = Math.max(w / img.width, h / img.height);
+      const dw = img.width * scale;
+      const dh = img.height * scale;
+      const dx = x + (w - dw) / 2;
+      const dy = y + (h - dh) / 2;
+      ctx.drawImage(img, dx, dy, dw, dh);
+      ctx.restore();
+      ctx.strokeStyle = 'rgba(212, 168, 83, 0.55)';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.roundRect(x, y, w, h, radius);
+      ctx.stroke();
+    }
+
+    async function downloadMemoryPostcard() {
+      const W = 1080;
+      const H = 1560;
+      const canvas = document.createElement('canvas');
+      canvas.width = W;
+      canvas.height = H;
+      const ctx = canvas.getContext('2d');
+
+      // Deep noir gradient background
+      const bg = ctx.createRadialGradient(W * 0.5, H * 0.14, 40, W * 0.5, H * 0.5, H * 0.88);
+      bg.addColorStop(0, '#1f2840');
+      bg.addColorStop(0.55, '#10141f');
+      bg.addColorStop(1, '#080a0f');
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, W, H);
+
+      // Double gold certificate frame
+      ctx.strokeStyle = 'rgba(212, 168, 83, 0.62)';
+      ctx.lineWidth = 3;
+      ctx.strokeRect(44, 44, W - 88, H - 88);
+      ctx.strokeStyle = 'rgba(212, 168, 83, 0.24)';
+      ctx.lineWidth = 1.5;
+      ctx.strokeRect(62, 62, W - 124, H - 124);
+
+      // Header
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#d4a853';
+      ctx.font = '700 24px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+      ctx.fillText('СЕРТИФИКАТ  •  ДЕЛО № 19.12  •  19.12.2026', W / 2, 128);
+
+      ctx.fillStyle = '#f9fafb';
+      ctx.font = '800 64px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+      ctx.fillText('СДЕЛКА ЗАКРЫТА', W / 2, 214);
+
+      ctx.fillStyle = '#f3d799';
+      ctx.font = '500 30px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+      ctx.fillText('С Днём риелтора • Воронеж', W / 2, 268);
+
+      // Subtle gold divider
+      ctx.strokeStyle = 'rgba(212, 168, 83, 0.35)';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(220, 304);
+      ctx.lineTo(W - 220, 304);
+      ctx.stroke();
+
+      // Photo collage area (y: 340 .. 1150, height: 810)
+      const areaX = 96;
+      const areaY = 340;
+      const areaW = W - 192;
+      const areaH = 810;
+      const gap = 22;
+
+      const selectedPhotos = photos.slice(0, 4);
+      const loadedImgs = (await Promise.all(selectedPhotos.map(p => loadImageAsync(p.dataUrl)))).filter(Boolean);
+
+      if (loadedImgs.length === 0) {
+        ctx.fillStyle = 'rgba(212, 168, 83, 0.06)';
+        ctx.strokeStyle = 'rgba(212, 168, 83, 0.35)';
+        ctx.lineWidth = 2;
+        ctx.setLineDash([10, 8]);
+        ctx.beginPath();
+        ctx.roundRect(areaX, areaY, areaW, areaH, 26);
+        ctx.fill();
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        // Cute cat emblem inside placeholder
+        ctx.save();
+        ctx.translate(W / 2, areaY + 320);
+        ctx.beginPath();
+        ctx.arc(0, 0, 96, 0, Math.PI * 2);
+        ctx.fillStyle = '#0d111b';
+        ctx.fill();
+        ctx.strokeStyle = '#d4a853';
+        ctx.lineWidth = 3;
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(-36, -10); ctx.lineTo(-48, -58); ctx.lineTo(-12, -32); ctx.closePath();
+        ctx.moveTo(36, -10); ctx.lineTo(48, -58); ctx.lineTo(12, -32); ctx.closePath();
+        ctx.fillStyle = '#090b10';
+        ctx.fill();
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.ellipse(0, 4, 46, 37, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        ctx.strokeStyle = '#f3d799';
+        ctx.lineWidth = 4.5;
+        ctx.lineCap = 'round';
+        ctx.beginPath(); ctx.arc(-18, 4, 10, Math.PI * 1.15, Math.PI * 1.85); ctx.stroke();
+        ctx.beginPath(); ctx.arc(18, 4, 10, Math.PI * 1.15, Math.PI * 1.85); ctx.stroke();
+        ctx.restore();
+
+        ctx.fillStyle = '#e5e7eb';
+        ctx.font = '600 32px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+        ctx.fillText('Кадры вечера появятся здесь', W / 2, areaY + 490);
+        ctx.fillStyle = '#9ca3af';
+        ctx.font = '400 24px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+        ctx.fillText('Нажми «+ Добавить фото в сертификат» ниже', W / 2, areaY + 536);
+      } else if (loadedImgs.length === 1) {
+        drawCoverImage(ctx, loadedImgs[0], areaX, areaY, areaW, areaH, 26);
+      } else if (loadedImgs.length === 2) {
+        const cellH = (areaH - gap) / 2;
+        drawCoverImage(ctx, loadedImgs[0], areaX, areaY, areaW, cellH, 22);
+        drawCoverImage(ctx, loadedImgs[1], areaX, areaY + cellH + gap, areaW, cellH, 22);
+      } else if (loadedImgs.length === 3) {
+        const topH = 440;
+        const botH = areaH - topH - gap;
+        const halfW = (areaW - gap) / 2;
+        drawCoverImage(ctx, loadedImgs[0], areaX, areaY, areaW, topH, 22);
+        drawCoverImage(ctx, loadedImgs[1], areaX, areaY + topH + gap, halfW, botH, 20);
+        drawCoverImage(ctx, loadedImgs[2], areaX + halfW + gap, areaY + topH + gap, halfW, botH, 20);
+      } else {
+        const halfW = (areaW - gap) / 2;
+        const halfH = (areaH - gap) / 2;
+        drawCoverImage(ctx, loadedImgs[0], areaX, areaY, halfW, halfH, 20);
+        drawCoverImage(ctx, loadedImgs[1], areaX + halfW + gap, areaY, halfW, halfH, 20);
+        drawCoverImage(ctx, loadedImgs[2], areaX, areaY + halfH + gap, halfW, halfH, 20);
+        drawCoverImage(ctx, loadedImgs[3], areaX + halfW + gap, areaY + halfH + gap, halfW, halfH, 20);
+      }
+
+      // Stamp
+      ctx.save();
+      ctx.translate(W / 2, 1280);
+      ctx.rotate(-0.032);
+      ctx.fillStyle = 'rgba(212, 168, 83, 0.13)';
+      ctx.strokeStyle = '#d4a853';
+      ctx.lineWidth = 5;
+      ctx.beginPath();
+      ctx.roundRect(-320, -48, 640, 96, 18);
+      ctx.fill();
+      ctx.stroke();
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#f3d799';
+      ctx.font = '800 34px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+      ctx.fillText('СДЕЛКА № 19.12 ЗАКРЫТА ✓', 0, 12);
+      ctx.restore();
+
+      // Route footer
+      ctx.textAlign = 'center';
+      ctx.fillStyle = 'rgba(212, 168, 83, 0.85)';
+      ctx.font = '600 24px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+      ctx.fillText('Петровский сквер  →  flat.  →  Качели  →  Ампир', W / 2, 1430);
+
+      const dataUrl = canvas.toDataURL('image/png');
+      const img = document.getElementById('postcardPreviewImg');
+      const saveLink = document.getElementById('postcardSaveLink');
+      const modal = document.getElementById('postcardModal');
+      if (img) img.src = dataUrl;
+      if (saveLink) saveLink.href = dataUrl;
+      if (modal) modal.classList.add('open');
+      return dataUrl;
+    }
+
+    document.getElementById('postcardCloseBtn').addEventListener('click', () => {
+      document.getElementById('postcardModal').classList.remove('open');
+    });
+
+    document.getElementById('certAddPhotoBtn').addEventListener('click', () => {
+      const inp = document.getElementById('certPhotoInput');
+      if (!inp) return;
+      inp.value = '';
+      inp.click();
+    });
+
+    document.getElementById('certPhotoInput').addEventListener('change', (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        const img = new Image();
+        img.onload = () => {
+          const maxW = 1000;
+          const scale = img.width > maxW ? (maxW / img.width) : 1;
+          const canvas = document.createElement('canvas');
+          canvas.width = Math.round(img.width * scale);
+          canvas.height = Math.round(img.height * scale);
+          canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+          const dataUrl = canvas.toDataURL('image/jpeg', 0.82);
+          const timeStr = new Date().toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
+          photos.unshift({
+            id: Date.now(),
+            time: timeStr,
+            label: 'Кадр вечера',
+            dataUrl
+          });
+          savePhotos(photos);
+          updateAlbumButton();
+          haptic([20, 30, 40]);
+          downloadMemoryPostcard();
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    });
+
+    initSwipeAndCatInteractions();
+    render();
+    hydrateFromIndexedDB();
+  </script>
+</body>
+</html>
