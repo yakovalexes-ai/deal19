@@ -1,0 +1,1836 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="author" content="Алексей">
+  <title>Сделка № 19.12</title>
+  <style>
+    :root {
+      --bg: #0b0d12;
+      --card: #131722;
+      --card-2: #191f2e;
+      --border: rgba(212, 168, 83, 0.24);
+      --border-soft: rgba(255, 255, 255, 0.09);
+      --gold: #d4a853;
+      --gold-light: #f3d799;
+      --gold-soft: rgba(212, 168, 83, 0.14);
+      --text: #f3f4f6;
+      --muted: #9ca3af;
+      --ok: #34d399;
+      --err: #f87171;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      background: radial-gradient(circle at 50% -10%, #1d2336 0%, var(--bg) 55%);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+      line-height: 1.5;
+    }
+
+    .app-shell {
+      max-width: 460px;
+      margin: 0 auto;
+      min-height: 100vh;
+      padding: 16px 16px 36px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 4px 2px;
+      gap: 8px;
+    }
+
+    .case-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--gold);
+      font-weight: 600;
+    }
+
+    .case-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--gold);
+      box-shadow: 0 0 10px var(--gold);
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .pill-btn {
+      background: transparent;
+      border: 1px solid var(--border-soft);
+      color: var(--muted);
+      font-size: 11px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .pill-btn:hover {
+      border-color: var(--border);
+      color: var(--text);
+    }
+
+    .pill-btn.gold {
+      border-color: var(--border);
+      color: var(--gold);
+      background: rgba(212, 168, 83, 0.08);
+    }
+
+    /* Interactive Animated Cat Route Map */
+    .route-map {
+      background: rgba(19, 23, 34, 0.85);
+      border: 1px solid var(--border-soft);
+      border-radius: 16px;
+      padding: 12px 12px 10px;
+    }
+
+    .route-map-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+      font-size: 11px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .route-map-head span:last-child {
+      color: var(--gold);
+    }
+
+    .route-track {
+      position: relative;
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 4px;
+      align-items: start;
+      padding-top: 12px;
+    }
+
+    .route-line-bg {
+      position: absolute;
+      top: 27px;
+      left: 10%;
+      right: 10%;
+      height: 2px;
+      background: rgba(255, 255, 255, 0.1);
+      z-index: 0;
+    }
+
+    .route-line-fill {
+      position: absolute;
+      top: 27px;
+      left: 10%;
+      height: 2px;
+      background: linear-gradient(90deg, var(--gold), var(--gold-light));
+      z-index: 1;
+      transition: width 0.85s cubic-bezier(0.34, 1.25, 0.64, 1);
+      box-shadow: 0 0 10px rgba(212, 168, 83, 0.55);
+    }
+
+    /* Walking mini cat above the active node */
+    .route-cat-walker {
+      position: absolute;
+      top: -6px;
+      left: 10%;
+      width: 22px;
+      height: 22px;
+      transform: translateX(-50%);
+      z-index: 4;
+      pointer-events: none;
+      transition: left 0.85s cubic-bezier(0.34, 1.25, 0.64, 1);
+      filter: drop-shadow(0 2px 6px rgba(212, 168, 83, 0.5));
+    }
+
+    .route-cat-walker.walking svg {
+      animation: catStep 0.28s ease-in-out 3;
+    }
+
+    @keyframes catStep {
+      0%, 100% { transform: translateY(0) rotate(0deg); }
+      35% { transform: translateY(-5px) rotate(-6deg); }
+      70% { transform: translateY(-2px) rotate(5deg); }
+    }
+
+    .route-node {
+      position: relative;
+      z-index: 2;
+      background: transparent;
+      border: none;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+      cursor: pointer;
+      color: var(--muted);
+      font-family: inherit;
+    }
+
+    .node-dot {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      background: #10141e;
+      border: 1.5px solid rgba(255, 255, 255, 0.16);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--muted);
+      transition: all 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .route-node.done .node-dot {
+      background: rgba(212, 168, 83, 0.16);
+      border-color: var(--gold);
+      color: var(--gold);
+    }
+
+    .route-node.current .node-dot {
+      background: var(--gold);
+      border-color: #f6e1ae;
+      color: #0b0d12;
+      box-shadow: 0 0 14px rgba(212, 168, 83, 0.55);
+    }
+
+    .route-node.viewing .node-dot {
+      transform: scale(1.08);
+      outline: 2px solid rgba(212, 168, 83, 0.42);
+      outline-offset: 2px;
+    }
+
+    .node-label {
+      font-size: 10px;
+      font-weight: 600;
+      text-align: center;
+      line-height: 1.15;
+      color: rgba(156, 163, 175, 0.7);
+      transition: color 0.25s ease;
+    }
+
+    .route-node.done .node-label,
+    .route-node.current .node-label,
+    .route-node.viewing .node-label {
+      color: #e5e7eb;
+    }
+
+    .route-toast {
+      display: none;
+      margin-top: 9px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.04);
+      border-left: 2px solid var(--gold);
+      font-size: 12px;
+      color: #cbd5e1;
+    }
+
+    .route-toast.visible {
+      display: block;
+      animation: fadeUp 0.22s ease;
+    }
+
+    /* Main Cat Medallion with Smooth Animations */
+    .cat-stage {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 4px 0 0;
+    }
+
+    .cat-circle {
+      width: 112px;
+      height: 112px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 50% 45%, #1d2230 0%, #0d1017 75%);
+      border: 1px solid var(--border);
+      box-shadow: 0 12px 35px rgba(0, 0, 0, 0.55), inset 0 0 24px rgba(212, 168, 83, 0.08);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      animation: floatCat 4.4s ease-in-out infinite;
+      transition: box-shadow 0.45s ease, border-color 0.45s ease, transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .cat-circle.celebrate {
+      border-color: var(--gold-light);
+      box-shadow: 0 0 28px rgba(212, 168, 83, 0.55), inset 0 0 30px rgba(212, 168, 83, 0.24);
+      transform: scale(1.07);
+    }
+
+    @keyframes floatCat {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-4px); }
+    }
+
+    .cat-eye {
+      transform-origin: center;
+      animation: blinkCat 5.6s infinite;
+    }
+
+    @keyframes blinkCat {
+      0%, 93%, 100% { transform: scaleY(1); }
+      96.5% { transform: scaleY(0.08); }
+    }
+
+    .cat-tail {
+      transform-origin: 70px 85px;
+      animation: tailSway 3.6s ease-in-out infinite;
+    }
+
+    @keyframes tailSway {
+      0%, 100% { transform: rotate(0deg); }
+      50% { transform: rotate(8deg); }
+    }
+
+    .cat-ear-l {
+      transform-origin: 31px 35px;
+      animation: earTwitch 7.5s ease-in-out infinite;
+    }
+
+    @keyframes earTwitch {
+      0%, 88%, 100% { transform: rotate(0deg); }
+      91% { transform: rotate(-7deg); }
+      94% { transform: rotate(2deg); }
+    }
+
+    /* Stage Card with Smooth Transition */
+    .stage-wrap {
+      transition: opacity 0.28s ease, transform 0.28s ease;
+    }
+
+    .stage-wrap.leaving {
+      opacity: 0;
+      transform: translateY(-8px) scale(0.985);
+    }
+
+    .card {
+      background: linear-gradient(180deg, var(--card) 0%, #10141e 100%);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 22px 20px;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
+      animation: cardEnter 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @keyframes cardEnter {
+      from { opacity: 0; transform: translateY(14px) scale(0.985); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .stage-label {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.15em;
+      color: var(--gold);
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    h1 {
+      margin: 0 0 12px;
+      font-size: 22px;
+      line-height: 1.25;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .speech {
+      font-size: 15px;
+      color: #d8dde7;
+      margin: 0 0 16px;
+    }
+
+    .clue-box {
+      background: rgba(212, 168, 83, 0.075);
+      border: 1px solid rgba(212, 168, 83, 0.28);
+      border-radius: 14px;
+      padding: 14px 15px;
+      margin: 12px 0 16px;
+      font-size: 14.5px;
+      color: #f6e7c4;
+    }
+
+    .clue-box strong {
+      color: var(--gold);
+      display: block;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      margin-bottom: 5px;
+    }
+
+    .action-note {
+      background: rgba(255, 255, 255, 0.035);
+      border: 1px solid var(--border-soft);
+      border-radius: 12px;
+      padding: 11px 13px;
+      margin: 0 0 16px;
+      font-size: 13.5px;
+      color: #cbd5e1;
+    }
+
+    .action-note b {
+      color: #f3f4f6;
+    }
+
+    .input-row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .code-input {
+      flex: 1;
+      background: #0b0e16;
+      border: 1px solid var(--border-soft);
+      border-radius: 12px;
+      padding: 13px 14px;
+      color: var(--text);
+      font-size: 16px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      outline: none;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .code-input:focus {
+      border-color: var(--gold);
+      box-shadow: 0 0 0 3px rgba(212, 168, 83, 0.16);
+    }
+
+    .btn-primary {
+      width: 100%;
+      background: linear-gradient(135deg, #e0b763 0%, #bf903c 100%);
+      color: #0d0f14;
+      border: none;
+      border-radius: 13px;
+      padding: 14px 18px;
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: 0.01em;
+      cursor: pointer;
+      transition: transform 0.15s ease, opacity 0.2s ease, box-shadow 0.2s ease;
+      box-shadow: 0 8px 20px rgba(212, 168, 83, 0.25);
+    }
+
+    .btn-primary:active {
+      transform: scale(0.98);
+    }
+
+    .btn-primary:disabled {
+      opacity: 0.42;
+      cursor: not-allowed;
+      box-shadow: none;
+    }
+
+    .btn-secondary {
+      width: 100%;
+      background: var(--card-2);
+      color: var(--text);
+      border: 1px solid var(--border-soft);
+      border-radius: 13px;
+      padding: 13px 16px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .btn-secondary:hover {
+      border-color: var(--border);
+    }
+
+    .hints-wrap {
+      margin-top: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .hint-btn-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .hint-toggle {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border-soft);
+      color: var(--muted);
+      font-size: 12.5px;
+      padding: 7px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .hint-toggle:hover,
+    .hint-toggle.unlocked {
+      border-color: var(--border);
+      color: var(--gold);
+    }
+
+    .hint-text {
+      padding: 10px 12px;
+      background: rgba(255, 255, 255, 0.04);
+      border-radius: 10px;
+      font-size: 13px;
+      color: #cbd5e1;
+      border-left: 2px solid var(--gold);
+      animation: fadeUp 0.25s ease;
+    }
+
+    .hint-text strong {
+      color: var(--gold);
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      display: block;
+      margin-bottom: 3px;
+    }
+
+    .feedback {
+      min-height: 20px;
+      font-size: 13px;
+      margin: 4px 0 8px;
+      font-weight: 500;
+    }
+
+    .feedback.err { color: var(--err); }
+    .feedback.ok { color: var(--ok); }
+
+    .passed-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: rgba(52, 211, 153, 0.1);
+      border: 1px solid rgba(52, 211, 153, 0.35);
+      border-radius: 12px;
+      padding: 10px 13px;
+      margin-bottom: 14px;
+      font-size: 13px;
+      color: #a7f3d0;
+    }
+
+    .passed-banner button {
+      background: transparent;
+      border: 1px solid rgba(52, 211, 153, 0.45);
+      color: #a7f3d0;
+      border-radius: 8px;
+      padding: 5px 10px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .clauses {
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+      margin: 14px 0 18px;
+    }
+
+    .clause-item {
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid var(--border-soft);
+      border-radius: 14px;
+      padding: 12px;
+    }
+
+    .clause-title {
+      font-size: 12px;
+      color: var(--gold);
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    .clause-opts {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .opt-btn {
+      background: #0d1018;
+      border: 1px solid var(--border-soft);
+      color: #d1d5db;
+      border-radius: 10px;
+      padding: 10px 8px;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      text-align: center;
+      line-height: 1.3;
+    }
+
+    .opt-btn.selected {
+      background: var(--gold-soft);
+      border-color: var(--gold);
+      color: #fff;
+      font-weight: 600;
+    }
+
+    .sign-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .sign-pad {
+      background: #0d1018;
+      border: 1px dashed rgba(212, 168, 83, 0.45);
+      border-radius: 14px;
+      padding: 14px 10px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.25s ease;
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .sign-pad.signed {
+      background: rgba(52, 211, 153, 0.12);
+      border: 1px solid var(--ok);
+      color: var(--ok);
+    }
+
+    .stamp {
+      display: none;
+      margin: 16px auto 4px;
+      border: 2px solid var(--gold);
+      color: var(--gold);
+      border-radius: 10px;
+      padding: 8px 16px;
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      text-align: center;
+      transform: rotate(-2deg);
+      background: rgba(212, 168, 83, 0.08);
+    }
+
+    .stamp.visible {
+      display: block;
+      animation: stampPop 0.38s cubic-bezier(0.2, 1.35, 0.4, 1);
+    }
+
+    @keyframes stampPop {
+      from { opacity: 0; transform: scale(1.4) rotate(-6deg); }
+      to { opacity: 1; transform: scale(1) rotate(-2deg); }
+    }
+
+    .choice-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    .finale-card {
+      margin-top: 14px;
+      padding: 16px;
+      border-radius: 14px;
+      background: rgba(212, 168, 83, 0.1);
+      border: 1px solid var(--gold);
+      font-size: 14.5px;
+      color: #f9fafb;
+      display: none;
+    }
+
+    .finale-card.visible {
+      display: block;
+      animation: fadeUp 0.35s ease;
+    }
+
+    .finale-cat-hero {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 14px 0 16px;
+      padding: 12px 0;
+    }
+
+    .finale-cat-hero svg {
+      filter: drop-shadow(0 8px 22px rgba(212, 168, 83, 0.25));
+      animation: finaleCatBob 3.2s ease-in-out infinite;
+    }
+
+    @keyframes finaleCatBob {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-5px); }
+    }
+
+    .finale-paw {
+      transform-origin: 73px 68px;
+      animation: pawWave 1.8s ease-in-out infinite;
+    }
+
+    @keyframes pawWave {
+      0%, 100% { transform: rotate(0deg); }
+      25% { transform: rotate(-16deg); }
+      50% { transform: rotate(8deg); }
+      75% { transform: rotate(-12deg); }
+    }
+
+    .finale-sparkle {
+      transform-origin: center;
+      animation: sparklePulse 2.2s ease-in-out infinite;
+    }
+
+    .finale-sparkle.s2 {
+      animation-delay: 0.7s;
+    }
+
+    .finale-sparkle.s3 {
+      animation-delay: 1.3s;
+    }
+
+    @keyframes sparklePulse {
+      0%, 100% { opacity: 0.25; transform: scale(0.8); }
+      50% { opacity: 1; transform: scale(1.18); }
+    }
+
+    .secret-cat-wrap {
+      display: flex;
+      justify-content: center;
+      margin-top: 14px;
+    }
+
+    .secret-cat-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: rgba(19, 23, 34, 0.9);
+      border: 1px solid rgba(212, 168, 83, 0.28);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      padding: 0;
+      opacity: 0.62;
+      transition: opacity 0.25s ease, transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .secret-cat-btn:hover,
+    .secret-cat-btn:active {
+      opacity: 1;
+      border-color: var(--gold);
+      box-shadow: 0 0 12px rgba(212, 168, 83, 0.35);
+      transform: scale(1.08);
+    }
+
+    .footer-note {
+      margin-top: auto;
+      text-align: center;
+      font-size: 11px;
+      color: rgba(156, 163, 175, 0.55);
+      letter-spacing: 0.12em;
+      padding-top: 8px;
+    }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(5, 7, 11, 0.8);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      z-index: 100;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+      animation: fadeIn 0.2s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    .modal-box {
+      width: 100%;
+      max-width: 370px;
+      max-height: 88vh;
+      overflow-y: auto;
+      background: #141926;
+      border: 1px solid var(--gold);
+      border-radius: 18px;
+      padding: 20px 18px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.72);
+      text-align: center;
+    }
+
+    .modal-title {
+      font-size: 18px;
+      font-weight: 700;
+      margin: 0 0 8px;
+      color: #ffffff;
+    }
+
+    .modal-desc {
+      font-size: 14px;
+      color: #cbd5e1;
+      margin: 0 0 16px;
+    }
+
+    .modal-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .photo-preview {
+      width: 100%;
+      max-height: 180px;
+      object-fit: cover;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      margin: 0 0 12px;
+      display: none;
+    }
+
+    .photo-preview.visible {
+      display: block;
+    }
+
+    .skip-divider {
+      margin: 14px 0 10px;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--muted);
+    }
+
+    .skip-row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .skip-row .code-input {
+      padding: 10px 12px;
+      font-size: 14px;
+    }
+
+    .skip-row .btn-secondary {
+      width: auto;
+      padding: 10px 14px;
+      white-space: nowrap;
+    }
+
+    .album-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin: 12px 0 16px;
+      text-align: left;
+    }
+
+    .album-item {
+      background: #0d1018;
+      border: 1px solid var(--border-soft);
+      border-radius: 12px;
+      overflow: hidden;
+    }
+
+    .album-item img {
+      width: 100%;
+      max-height: 220px;
+      object-fit: cover;
+      display: block;
+    }
+
+    .album-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 10px;
+      font-size: 12px;
+      color: #cbd5e1;
+    }
+
+    .album-dl {
+      color: var(--gold);
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 12px;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <div class="topbar">
+      <div class="case-badge">
+        <span class="case-dot"></span>
+        <span>ДЕЛО № 19.12</span>
+      </div>
+      <div class="topbar-actions">
+        <button type="button" class="pill-btn gold" id="albumBtn" style="display:none;">Альбом (0)</button>
+        <button type="button" class="pill-btn" id="resetBtn">Сброс</button>
+      </div>
+    </div>
+
+    <nav class="route-map" aria-label="Карта маршрута">
+      <div class="route-map-head">
+        <span>Карта маршрута • Воронеж</span>
+        <span id="routeCounter">Этап 1 из 5</span>
+      </div>
+      <div class="route-track" id="routeTrack">
+        <div class="route-line-bg"></div>
+        <div class="route-line-fill" id="routeFill" style="width: 0%;"></div>
+        <div class="route-cat-walker" id="routeCatWalker" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M27 42L21 15L42 29Z" fill="#D4A853"/>
+            <path d="M73 42L79 15L58 29Z" fill="#D4A853"/>
+            <path d="M25 46C25 32 36 25 50 25C64 25 75 32 75 46C75 56 68 63 60 66C66 72 70 81 71 90H29C30 81 34 72 40 66C32 63 25 56 25 46Z" fill="#D4A853"/>
+            <circle cx="40" cy="46" r="4" fill="#0B0D12"/>
+            <circle cx="60" cy="46" r="4" fill="#0B0D12"/>
+          </svg>
+        </div>
+      </div>
+      <div class="route-toast" id="routeToast"></div>
+    </nav>
+
+    <div class="cat-stage">
+      <div class="cat-circle" id="catCircle" aria-label="Чёрный кот-проводник">
+        <svg width="74" height="74" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <g class="cat-ear-l">
+            <path d="M27 42L21 15L42 29Z" fill="#07080B" stroke="#D4A853" stroke-width="2" stroke-linejoin="round"/>
+          </g>
+          <path d="M73 42L79 15L58 29Z" fill="#07080B" stroke="#D4A853" stroke-width="2" stroke-linejoin="round"/>
+          <path d="M25 46C25 32 36 25 50 25C64 25 75 32 75 46C75 56 68 63 60 66C66 72 70 81 71 90H29C30 81 34 72 40 66C32 63 25 56 25 46Z" fill="#07080B" stroke="#D4A853" stroke-width="2"/>
+          <g class="cat-tail">
+            <path d="M70 85C81 84 86 76 83 68C81 63 76 62 74 66" stroke="#D4A853" stroke-width="2.2" stroke-linecap="round"/>
+          </g>
+          <g class="cat-eye">
+            <ellipse cx="40" cy="45" rx="4.5" ry="3.2" fill="#D4A853"/>
+            <ellipse cx="40" cy="45" rx="1.3" ry="2.6" fill="#07080B"/>
+          </g>
+          <g class="cat-eye">
+            <ellipse cx="60" cy="45" rx="4.5" ry="3.2" fill="#D4A853"/>
+            <ellipse cx="60" cy="45" rx="1.3" ry="2.6" fill="#07080B"/>
+          </g>
+          <path d="M47.5 52.5L50 55L52.5 52.5Z" fill="#D4A853"/>
+          <path d="M29 51L17 49M29 55L18 56M71 51L83 49M71 55L82 56" stroke="#D4A853" stroke-width="1.3" stroke-linecap="round" opacity="0.65"/>
+        </svg>
+      </div>
+    </div>
+
+    <main id="stageContainer" class="stage-wrap"></main>
+
+    <div class="footer-note">19122026</div>
+  </div>
+
+  <!-- Confirmation Modal -->
+  <div class="modal-backdrop" id="confirmModal" role="dialog" aria-modal="true">
+    <div class="modal-box">
+      <h2 class="modal-title" id="modalTitle">Подтвердить выбор?</h2>
+      <p class="modal-desc" id="modalDesc">Точно фиксируем этот вариант?</p>
+      <div class="modal-actions">
+        <button type="button" class="btn-secondary" id="modalCancel">Подумать</button>
+        <button type="button" class="btn-primary" id="modalConfirm">Да, точно</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Earn Hint Modal (Photo Task + Secret Skip Code) -->
+  <div class="modal-backdrop" id="hintModal" role="dialog" aria-modal="true">
+    <div class="modal-box">
+      <div class="stage-label" style="margin-bottom:4px;">Задание на подсказку</div>
+      <h2 class="modal-title" id="hintModalTitle">Заслужить подсказку</h2>
+      <p class="modal-desc" id="hintModalTask"></p>
+      <img id="hintPhotoPreview" class="photo-preview" alt="Снимок">
+      <input type="file" id="hintPhotoInput" accept="image/*" capture="environment" style="display:none;">
+      <button type="button" class="btn-primary" id="takePhotoBtn">Сделать фото и открыть</button>
+      <div class="skip-divider">или код проводника</div>
+      <div class="skip-row">
+        <input type="text" class="code-input" id="skipCodeInput" placeholder="Код" inputmode="numeric" autocomplete="off">
+        <button type="button" class="btn-secondary" id="skipCodeBtn">Открыть</button>
+      </div>
+      <div class="feedback" id="hintModalFb"></div>
+      <button type="button" class="btn-secondary" id="hintModalClose" style="margin-top:4px;">Закрыть</button>
+    </div>
+  </div>
+
+  <!-- Evening Photo Album Modal -->
+  <div class="modal-backdrop" id="albumModal" role="dialog" aria-modal="true">
+    <div class="modal-box">
+      <div class="stage-label" style="margin-bottom:4px;">19.12 • Воронеж</div>
+      <h2 class="modal-title">Кадры вечера</h2>
+      <div class="album-grid" id="albumGrid"></div>
+      <button type="button" class="btn-secondary" id="albumCloseBtn">Закрыть</button>
+    </div>
+  </div>
+
+  <!-- Secret Bonus Stage Password Modal -->
+  <div class="modal-backdrop" id="bonusModal" role="dialog" aria-modal="true">
+    <div class="modal-box">
+      <div class="stage-label" style="margin-bottom:4px;">Закрытый лот</div>
+      <h2 class="modal-title">Дополнительный этап</h2>
+      <p class="modal-desc">Введи секретный код, чтобы открыть продолжение вечера.</p>
+      <div class="skip-row">
+        <input type="text" class="code-input" id="bonusCodeInput" placeholder="Код" inputmode="numeric" autocomplete="off">
+        <button type="button" class="btn-primary" id="bonusCodeBtn" style="width:auto;padding:10px 16px;">Открыть</button>
+      </div>
+      <div class="feedback" id="bonusModalFb"></div>
+      <button type="button" class="btn-secondary" id="bonusModalClose" style="margin-top:6px;">Закрыть</button>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'deal19_quest_state_v5';
+    const PHOTOS_KEY = 'deal19_quest_photos_v4';
+
+    const ROUTE_POINTS = [
+      { id: 0, short: 'Старт', lockedMsg: 'Начало маршрута.' },
+      { id: 1, short: 'Кофе', lockedMsg: 'Откроется сразу после старта.' },
+      { id: 2, short: 'Тайник', lockedMsg: 'Нужен код из конверта на первой точке.' },
+      { id: 3, short: 'Ужин', lockedMsg: 'Откроется после кода с магнитного тайника.' },
+      { id: 4, short: 'Финал', lockedMsg: 'Откроется после согласования пунктов за столом.' }
+    ];
+
+    const HINTS_DATA = {
+      h1a: {
+        label: 'Подсказка 1',
+        task: 'Сделайте быстрое селфи вдвоём по дороге или у красивой витрины. Кот сохранит кадр и откроет подсказку.',
+        text: 'Держим курс на проспект Революции в центре Воронежа. Ищи витрину с цветами, внутри которой варят спешелти-кофе.'
+      },
+      h1b: {
+        label: 'Подсказка 2',
+        task: 'Сфотографируй вечерний проспект или напарника в профиль. Один кадр — и наводка твоя.',
+        text: 'Слово «квартира» по-английски. Небольшая кофейня на первом этаже цветочного на проспекте Революции, 26/28.'
+      },
+      h2a: {
+        label: 'Подсказка 1',
+        task: 'Сделайте кадр со стаканчиками кофе на фоне вечернего проспекта.',
+        text: 'Смотри не на витрины, а на металлическую ограду или перила вдоль тротуара на проспекте Революции. Рука найдёт быстрее, чем глаза.'
+      },
+      h2b: {
+        label: 'Подсказка 2',
+        task: 'Сфоткай самое симпатичное здание рядом на проспекте, и кот даст точную наводку.',
+        text: 'Маленький зип-пакетик на магните с обратной стороны тёмных металлических перил сразу после кофейни.'
+      },
+      h3a: {
+        label: 'Подсказка',
+        task: 'Сделайте короткий кадр на улице перед тем, как зайти в тепло.',
+        text: 'От проспекта сворачиваем в сторону Пушкинской. Короткое английское слово, которое переводится как «рождённый».'
+      }
+    };
+
+    const DEFAULT_STATE = {
+      maxStep: 0,
+      viewStep: 0,
+      atTable: false,
+      bonusUnlocked: false,
+      unlockedHints: {},
+      clauses: {
+        route: null,
+        movie: null,
+        best: null,
+        vibe: null
+      },
+      signedAgent: false,
+      signedClient: false,
+      finaleChoice: null
+    };
+
+    function hashCode(str) {
+      let h = 5381;
+      for (let i = 0; i < str.length; i++) {
+        h = ((h << 5) + h) ^ str.charCodeAt(i);
+      }
+      return (h >>> 0).toString(16);
+    }
+
+    const STAGE1_HASHES = ['c2261c96', 'af7a5077'];
+    const STAGE2_HASHES = ['7c71ddae', '573e2449'];
+    const SKIP_HINT_HASH = '7c53ef21';
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return JSON.parse(JSON.stringify(DEFAULT_STATE));
+        const parsed = JSON.parse(raw);
+        return {
+          ...DEFAULT_STATE,
+          ...parsed,
+          unlockedHints: { ...(parsed.unlockedHints || {}) },
+          clauses: { ...DEFAULT_STATE.clauses, ...(parsed.clauses || {}) }
+        };
+      } catch (e) {
+        return JSON.parse(JSON.stringify(DEFAULT_STATE));
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {}
+    }
+
+    function loadPhotos() {
+      try {
+        const raw = localStorage.getItem(PHOTOS_KEY);
+        return raw ? JSON.parse(raw) : [];
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function savePhotos(list) {
+      try {
+        localStorage.setItem(PHOTOS_KEY, JSON.stringify(list));
+      } catch (e) {}
+    }
+
+    let state = loadState();
+    let photos = loadPhotos();
+    let pendingModalAction = null;
+    let activeHintKey = null;
+    let routeToastTimer = null;
+
+    function updateAlbumButton() {
+      const btn = document.getElementById('albumBtn');
+      if (!btn) return;
+      if (photos.length > 0) {
+        btn.style.display = 'inline-block';
+        btn.textContent = `Альбом (${photos.length})`;
+      } else {
+        btn.style.display = 'none';
+      }
+    }
+
+    function triggerCatCelebrate() {
+      const cat = document.getElementById('catCircle');
+      const walker = document.getElementById('routeCatWalker');
+      if (cat) {
+        cat.classList.add('celebrate');
+        setTimeout(() => cat.classList.remove('celebrate'), 750);
+      }
+      if (walker) {
+        walker.classList.remove('walking');
+        void walker.offsetWidth;
+        walker.classList.add('walking');
+        setTimeout(() => walker.classList.remove('walking'), 900);
+      }
+    }
+
+    function openConfirmModal(title, desc, onConfirm) {
+      document.getElementById('modalTitle').textContent = title;
+      document.getElementById('modalDesc').textContent = desc;
+      pendingModalAction = onConfirm;
+      document.getElementById('confirmModal').classList.add('open');
+    }
+
+    function closeConfirmModal() {
+      pendingModalAction = null;
+      document.getElementById('confirmModal').classList.remove('open');
+    }
+
+    document.getElementById('modalCancel').addEventListener('click', closeConfirmModal);
+    document.getElementById('modalConfirm').addEventListener('click', () => {
+      const fn = pendingModalAction;
+      closeConfirmModal();
+      if (typeof fn === 'function') fn();
+    });
+
+    /* Earn Hint Modal Logic */
+    function openHintModal(hintKey) {
+      const info = HINTS_DATA[hintKey];
+      if (!info) return;
+      activeHintKey = hintKey;
+      document.getElementById('hintModalTitle').textContent = info.label;
+      document.getElementById('hintModalTask').textContent = info.task;
+      document.getElementById('skipCodeInput').value = '';
+      document.getElementById('hintModalFb').textContent = '';
+      document.getElementById('hintModalFb').className = 'feedback';
+      const prev = document.getElementById('hintPhotoPreview');
+      prev.classList.remove('visible');
+      prev.removeAttribute('src');
+      document.getElementById('hintModal').classList.add('open');
+    }
+
+    function closeHintModal() {
+      activeHintKey = null;
+      document.getElementById('hintModal').classList.remove('open');
+    }
+
+    function unlockActiveHint(msg) {
+      if (!activeHintKey) return;
+      state.unlockedHints[activeHintKey] = true;
+      saveState();
+      const fb = document.getElementById('hintModalFb');
+      fb.className = 'feedback ok';
+      fb.textContent = msg;
+      triggerCatCelebrate();
+      setTimeout(() => {
+        closeHintModal();
+        render();
+      }, 650);
+    }
+
+    document.getElementById('hintModalClose').addEventListener('click', closeHintModal);
+
+    document.getElementById('takePhotoBtn').addEventListener('click', () => {
+      const fileInput = document.getElementById('hintPhotoInput');
+      fileInput.value = '';
+      fileInput.click();
+    });
+
+    document.getElementById('hintPhotoInput').addEventListener('change', (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        const img = new Image();
+        img.onload = () => {
+          const maxW = 900;
+          const scale = img.width > maxW ? (maxW / img.width) : 1;
+          const canvas = document.createElement('canvas');
+          canvas.width = Math.round(img.width * scale);
+          canvas.height = Math.round(img.height * scale);
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+          const dataUrl = canvas.toDataURL('image/jpeg', 0.78);
+
+          const prev = document.getElementById('hintPhotoPreview');
+          prev.src = dataUrl;
+          prev.classList.add('visible');
+
+          const now = new Date();
+          const timeStr = now.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
+          photos.unshift({
+            id: Date.now(),
+            time: timeStr,
+            label: (HINTS_DATA[activeHintKey] && HINTS_DATA[activeHintKey].label) || 'Кадр',
+            dataUrl
+          });
+          savePhotos(photos);
+          updateAlbumButton();
+          unlockActiveHint('Кот принял кадр ✓ Открываю подсказку...');
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    });
+
+    function checkSkipCode() {
+      const val = normalizeCode(document.getElementById('skipCodeInput').value);
+      const fb = document.getElementById('hintModalFb');
+      if (hashCode(val) === SKIP_HINT_HASH) {
+        unlockActiveHint('Код принят ✓ Открываю подсказку...');
+      } else {
+        fb.className = 'feedback err';
+        fb.textContent = 'Неверный код проводника.';
+      }
+    }
+
+    document.getElementById('skipCodeBtn').addEventListener('click', checkSkipCode);
+    document.getElementById('skipCodeInput').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') checkSkipCode();
+    });
+
+    /* Album Modal */
+    document.getElementById('albumBtn').addEventListener('click', () => {
+      const grid = document.getElementById('albumGrid');
+      if (!photos.length) {
+        grid.innerHTML = '<p class="modal-desc">Пока нет сохранённых кадров.</p>';
+      } else {
+        grid.innerHTML = photos.map((p, idx) => `
+          <div class="album-item">
+            <img src="${p.dataUrl}" alt="Кадр ${idx + 1}">
+            <div class="album-meta">
+              <span>${p.label} • ${p.time}</span>
+              <a class="album-dl" href="${p.dataUrl}" download="deal19_photo_${idx + 1}.jpg">Скачать</a>
+            </div>
+          </div>
+        `).join('');
+      }
+      document.getElementById('albumModal').classList.add('open');
+    });
+
+    document.getElementById('albumCloseBtn').addEventListener('click', () => {
+      document.getElementById('albumModal').classList.remove('open');
+    });
+
+    /* Bonus Stage Modal */
+    function openBonusModal() {
+      document.getElementById('bonusCodeInput').value = '';
+      document.getElementById('bonusModalFb').textContent = '';
+      document.getElementById('bonusModalFb').className = 'feedback';
+      document.getElementById('bonusModal').classList.add('open');
+    }
+
+    function closeBonusModal() {
+      document.getElementById('bonusModal').classList.remove('open');
+    }
+
+    function checkBonusCode() {
+      const val = normalizeCode(document.getElementById('bonusCodeInput').value);
+      const fb = document.getElementById('bonusModalFb');
+      if (hashCode(val) === SKIP_HINT_HASH) {
+        fb.className = 'feedback ok';
+        fb.textContent = 'Доступ открыт ✓';
+        state.bonusUnlocked = true;
+        saveState();
+        triggerCatCelebrate();
+        setTimeout(() => {
+          closeBonusModal();
+          render();
+        }, 500);
+      } else {
+        fb.className = 'feedback err';
+        fb.textContent = 'Неверный код.';
+      }
+    }
+
+    document.getElementById('bonusModalClose').addEventListener('click', closeBonusModal);
+    document.getElementById('bonusCodeBtn').addEventListener('click', checkBonusCode);
+    document.getElementById('bonusCodeInput').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') checkBonusCode();
+    });
+
+    function showRouteToast(text) {
+      const el = document.getElementById('routeToast');
+      if (!el) return;
+      el.textContent = text;
+      el.classList.add('visible');
+      if (routeToastTimer) clearTimeout(routeToastTimer);
+      routeToastTimer = setTimeout(() => {
+        el.classList.remove('visible');
+      }, 3200);
+    }
+
+    function renderRouteMap() {
+      const track = document.getElementById('routeTrack');
+      const fill = document.getElementById('routeFill');
+      const walker = document.getElementById('routeCatWalker');
+      const counter = document.getElementById('routeCounter');
+      if (!track || !fill || !walker || !counter) return;
+
+      counter.textContent = `Этап ${state.maxStep + 1} из 5`;
+      fill.style.width = `${(state.maxStep / 4) * 80}%`;
+      walker.style.left = `${10 + (state.viewStep / 4) * 80}%`;
+
+      track.querySelectorAll('.route-node').forEach(n => n.remove());
+
+      ROUTE_POINTS.forEach((pt) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'route-node';
+        if (pt.id < state.maxStep) btn.classList.add('done');
+        else if (pt.id === state.maxStep) btn.classList.add('current');
+        if (pt.id === state.viewStep) btn.classList.add('viewing');
+
+        const symbol = pt.id < state.maxStep ? '✓' : (pt.id > state.maxStep ? '•' : String(pt.id + 1));
+        btn.innerHTML = `
+          <span class="node-dot">${symbol}</span>
+          <span class="node-label">${pt.short}</span>
+        `;
+
+        btn.addEventListener('click', () => {
+          if (pt.id <= state.maxStep) {
+            if (pt.id !== state.viewStep) {
+              switchViewStep(pt.id, false);
+            }
+          } else {
+            showRouteToast(pt.lockedMsg);
+          }
+        });
+
+        track.appendChild(btn);
+      });
+    }
+
+    function normalizeCode(val) {
+      return (val || '').trim().toUpperCase().replace(/[\s\-_]+/g, '');
+    }
+
+    function switchViewStep(nextStep, isAdvance) {
+      const wrap = document.getElementById('stageContainer');
+      if (isAdvance && nextStep > state.maxStep) {
+        state.maxStep = nextStep;
+      }
+      state.viewStep = nextStep;
+      saveState();
+
+      if (wrap) wrap.classList.add('leaving');
+      renderRouteMap();
+      if (isAdvance) triggerCatCelebrate();
+      else {
+        const walker = document.getElementById('routeCatWalker');
+        if (walker) {
+          walker.classList.remove('walking');
+          void walker.offsetWidth;
+          walker.classList.add('walking');
+          setTimeout(() => walker.classList.remove('walking'), 850);
+        }
+      }
+
+      setTimeout(() => {
+        render();
+        if (wrap) wrap.classList.remove('leaving');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }, 240);
+    }
+
+    function passedBannerHtml(stepId) {
+      if (stepId >= state.maxStep) return '';
+      return `
+        <div class="passed-banner">
+          <span>Этот этап уже пройден</span>
+          <button type="button" id="returnActiveBtn">К текущей точке</button>
+        </div>
+      `;
+    }
+
+    function bindReturnActive() {
+      const btn = document.getElementById('returnActiveBtn');
+      if (btn) {
+        btn.addEventListener('click', () => switchViewStep(state.maxStep, false));
+      }
+    }
+
+    function renderHintsBlock(keys) {
+      const buttons = keys.map(k => {
+        const unlocked = Boolean(state.unlockedHints[k]);
+        const label = HINTS_DATA[k].label;
+        return `<button type="button" class="hint-toggle ${unlocked ? 'unlocked' : ''}" data-hint-key="${k}">
+          ${unlocked ? `✓ ${label}` : `🔒 ${label}`}
+        </button>`;
+      }).join('');
+
+      const texts = keys
+        .filter(k => state.unlockedHints[k])
+        .map(k => `<div class="hint-text"><strong>${HINTS_DATA[k].label}</strong>${HINTS_DATA[k].text}</div>`)
+        .join('');
+
+      return `
+        <div class="hints-wrap">
+          <div class="hint-btn-row">${buttons}</div>
+          ${texts}
+        </div>
+      `;
+    }
+
+    function bindHintButtons(root) {
+      root.querySelectorAll('[data-hint-key]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const key = btn.dataset.hintKey;
+          if (!state.unlockedHints[key]) {
+            openHintModal(key);
+          }
+        });
+      });
+    }
+
+    function render() {
+      updateAlbumButton();
+      renderRouteMap();
+      const root = document.getElementById('stageContainer');
+      if (!root) return;
+
+      const step = state.viewStep;
+
+      if (step === 0) {
+        root.innerHTML = `
+          <section class="card">
+            ${passedBannerHtml(0)}
+            <div class="stage-label">Этап 01 • Входящая заявка</div>
+            <h1>Вечерний маршрут</h1>
+            <p class="speech">
+              Вечер добрый. В профессиональный праздник упала необычная заявка: провести сделку от первого показа до выдачи ключей за один вечер в центре Воронежа.
+            </p>
+            <div class="clue-box">
+              <strong>Вводные</strong>
+              Кот ведёт по карте от точки к точке, а подсказки по дороге можно заслужить коротким кадром вдвоём.
+            </div>
+            <button type="button" class="btn-primary" id="acceptBtn">
+              ${state.maxStep > 0 ? 'Перейти к Объекту № 1' : 'Взять заявку в работу'}
+            </button>
+          </section>
+        `;
+        bindReturnActive();
+        document.getElementById('acceptBtn').addEventListener('click', () => switchViewStep(1, true));
+        return;
+      }
+
+      if (step === 1) {
+        root.innerHTML = `
+          <section class="card">
+            ${passedBannerHtml(1)}
+            <div class="stage-label">Этап 02 • Выезд на осмотр</div>
+            <h1>Объект № 1</h1>
+            <div class="clue-box">
+              <strong>Загадка от кота</strong>
+              В Англии так называют то, что ты видишь каждый день в объявлениях. Но в центре Воронежа за этим словом прячется не подъезд, а запах свежего зерна и живых букетов. Четыре латинские буквы и точка в конце.
+            </div>
+            <div class="action-note">
+              <b>На месте:</b> подойди к бариста и скажи «У меня просмотр на девятнадцатое». Тебе отдадут конверт, внутри лежит код доступа.
+            </div>
+            <div class="input-row">
+              <input type="text" class="code-input" id="codeInput1" placeholder="Введите код" autocomplete="off">
+            </div>
+            <div class="feedback" id="feedback1"></div>
+            <button type="button" class="btn-primary" id="checkCode1">Подтвердить осмотр</button>
+            ${renderHintsBlock(['h1a', 'h1b'])}
+          </section>
+        `;
+        bindReturnActive();
+        bindHintButtons(root);
+
+        const input = document.getElementById('codeInput1');
+        const fb = document.getElementById('feedback1');
+        const check = () => {
+          const v = normalizeCode(input.value);
+          if (STAGE1_HASHES.includes(hashCode(v))) {
+            fb.className = 'feedback ok';
+            fb.textContent = 'Осмотр пройден. Кот переходит к следующей точке...';
+            setTimeout(() => switchViewStep(2, true), 520);
+          } else {
+            fb.className = 'feedback err';
+            fb.textContent = 'Код не подходит. Проверь карточку из конверта.';
+          }
+        };
+        document.getElementById('checkCode1').addEventListener('click', check);
+        input.addEventListener('keydown', (e) => { if (e.key === 'Enter') check(); });
+        return;
+      }
+
+      if (step === 2) {
+        root.innerHTML = `
+          <section class="card">
+            ${passedBannerHtml(2)}
+            <div class="stage-label">Этап 03 • Юридическая проверка</div>
+            <h1>Скрытый тайник</h1>
+            <div class="clue-box">
+              <strong>Загадка от кота</strong>
+              Этот код не отдаст ни один человек. Он держится на чистой физике, не боится декабрьского ветра и прячется с изнанки, пока прохожие идут по проспекту и смотрят только вперёд.
+            </div>
+            <div class="action-note">
+              <b>Что искать:</b> пройдитесь пару минут от кофейни по проспекту Революции. На высоте пояса, с обратной стороны тёмного металла закреплён магнитный тайник.
+            </div>
+            <div class="input-row">
+              <input type="text" class="code-input" id="codeInput2" placeholder="Введите код" autocomplete="off">
+            </div>
+            <div class="feedback" id="feedback2"></div>
+            <button type="button" class="btn-primary" id="checkCode2">Зафиксировать проверку</button>
+            ${renderHintsBlock(['h2a', 'h2b'])}
+          </section>
+        `;
+        bindReturnActive();
+        bindHintButtons(root);
+
+        const input = document.getElementById('codeInput2');
+        const fb = document.getElementById('feedback2');
+        const check = () => {
+          const v = normalizeCode(input.value);
+          if (STAGE2_HASHES.includes(hashCode(v))) {
+            fb.className = 'feedback ok';
+            fb.textContent = 'Проверка пройдена. Идём в тепло...';
+            setTimeout(() => switchViewStep(3, true), 520);
+          } else {
+            fb.className = 'feedback err';
+            fb.textContent = 'Не тот код. Проверь карточку с магнитика.';
+          }
+        };
+        document.getElementById('checkCode2').addEventListener('click', check);
+        input.addEventListener('keydown', (e) => { if (e.key === 'Enter') check(); });
+        return;
+      }
+
+      if (step === 3) {
+        if (!state.atTable) {
+          root.innerHTML = `
+            <section class="card">
+              ${passedBannerHtml(3)}
+              <div class="stage-label">Этап 04 • Переговоры в тепле</div>
+              <h1>Курс на тёплую точку</h1>
+              <div class="clue-box">
+                <strong>Загадка от кота</strong>
+                С улицы пора в тепло. Ищем место в паре минут от проспекта: в его названии зашито рождение и стихия, у которой хорошо греть руки зимой. Стол уже ждёт.
+              </div>
+              <button type="button" class="btn-primary" id="arrivedTableBtn">Мы уже за столом</button>
+              ${renderHintsBlock(['h3a'])}
+            </section>
+          `;
+          bindReturnActive();
+          bindHintButtons(root);
+          document.getElementById('arrivedTableBtn').addEventListener('click', () => {
+            state.atTable = true;
+            saveState();
+            render();
+          });
+          return;
+        }
+
+        const allPicked = Object.values(state.clauses).every(Boolean);
+        const bothSigned = state.signedAgent && state.signedClient;
+
+        root.innerHTML = `
+          <section class="card">
+            ${passedBannerHtml(3)}
+            <div class="stage-label">Этап 04 • Переговоры в тепле</div>
+            <h1>Согласование условий</h1>
+            <p class="speech">
+              Пока несут напитки, выдохните и выберите вдвоём четыре пункта. Спорить за столом разрешается.
+            </p>
+            <div class="clauses">
+              <div class="clause-item">
+                <div class="clause-title">1. Как тебе сегодняшний маршрут?</div>
+                <div class="clause-opts">
+                  <button type="button" class="opt-btn ${state.clauses.route === 'wow' ? 'selected' : ''}" data-key="route" data-val="wow">Неожиданно и в точку</button>
+                  <button type="button" class="opt-btn ${state.clauses.route === 'fun' ? 'selected' : ''}" data-key="route" data-val="fun">Интрига удалась</button>
+                </div>
+              </div>
+              <div class="clause-item">
+                <div class="clause-title">2. Если бы этот вечер был фильмом</div>
+                <div class="clause-opts">
+                  <button type="button" class="opt-btn ${state.clauses.movie === 'detective' ? 'selected' : ''}" data-key="movie" data-val="detective">Авантюрный детектив</button>
+                  <button type="button" class="opt-btn ${state.clauses.movie === 'comedy' ? 'selected' : ''}" data-key="movie" data-val="comedy">Лёгкая комедия</button>
+                </div>
+              </div>
+              <div class="clause-item">
+                <div class="clause-title">3. Что зашло больше всего?</div>
+                <div class="clause-opts">
+                  <button type="button" class="opt-btn ${state.clauses.best === 'quest' ? 'selected' : ''}" data-key="best" data-val="quest">Загадки и поиск по городу</button>
+                  <button type="button" class="opt-btn ${state.clauses.best === 'company' ? 'selected' : ''}" data-key="best" data-val="company">Сама компания</button>
+                </div>
+              </div>
+              <div class="clause-item">
+                <div class="clause-title">4. Как проходит этот вечер?</div>
+                <div class="clause-opts">
+                  <button type="button" class="opt-btn ${state.clauses.vibe === 'more' ? 'selected' : ''}" data-key="vibe" data-val="more">Не хочется заканчивать</button>
+                  <button type="button" class="opt-btn ${state.clauses.vibe === 'chill' ? 'selected' : ''}" data-key="vibe" data-val="chill">Спокойно и в самый раз</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="stage-label" style="margin-top:8px;">Подписи сторон</div>
+            <div class="sign-grid">
+              <button type="button" class="sign-pad ${state.signedAgent ? 'signed' : ''}" id="signAgent">
+                ${state.signedAgent ? '✓ Подписано (агент)' : 'Подпись агента'}
+              </button>
+              <button type="button" class="sign-pad ${state.signedClient ? 'signed' : ''}" id="signClient">
+                ${state.signedClient ? '✓ Подписано (напарник)' : 'Подпись напарника'}
+              </button>
+            </div>
+
+            <div class="stamp ${allPicked && bothSigned ? 'visible' : ''}" id="dealStamp">
+              СДЕЛКА СОГЛАСОВАНА
+            </div>
+
+            <div style="margin-top:16px;">
+              <button type="button" class="btn-primary" id="toFinaleBtn" ${allPicked && bothSigned ? '' : 'disabled'}>
+                Перейти к выдаче ключей
+              </button>
+            </div>
+          </section>
+        `;
+        bindReturnActive();
+
+        root.querySelectorAll('.opt-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.clauses[btn.dataset.key] = btn.dataset.val;
+            saveState();
+            render();
+          });
+        });
+
+        document.getElementById('signAgent').addEventListener('click', () => {
+          state.signedAgent = !state.signedAgent;
+          saveState();
+          render();
+        });
+
+        document.getElementById('signClient').addEventListener('click', () => {
+          state.signedClient = !state.signedClient;
+          saveState();
+          render();
+        });
+
+        document.getElementById('toFinaleBtn').addEventListener('click', () => switchViewStep(4, true));
+        return;
+      }
+
+      if (step === 4) {
+        if (!state.bonusUnlocked) {
+          root.innerHTML = `
+            <section class="card">
+              <div class="stage-label">Этап 05 • Финал</div>
+              <h1>Сделка закрыта</h1>
+              <p class="speech">
+                Все этапы пройдены, маршрут закрыт. С Днём риелтора — пусть в жизни всегда находятся самые удачные места и люди.
+              </p>
+              <div class="finale-cat-hero" aria-label="Праздничный кот с ключом">
+                <svg width="136" height="120" viewBox="0 0 140 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <path class="finale-sparkle" d="M24 28L26.5 22L29 28L35 30.5L29 33L26.5 39L24 33L18 30.5L24 28Z" fill="#D4A853"/>
+                  <path class="finale-sparkle s2" d="M112 22L114 17L116 22L121 24L116 26L114 31L112 26L107 24L112 22Z" fill="#F3D799"/>
+                  <circle class="finale-sparkle s3" cx="118" cy="64" r="2.6" fill="#D4A853"/>
+                  <circle class="finale-sparkle s2" cx="22" cy="70" r="2.2" fill="#F3D799"/>
+                  <ellipse cx="70" cy="108" rx="34" ry="5" fill="#D4A853" opacity="0.16"/>
+                  <g class="cat-tail">
+                    <path d="M90 96C106 95 113 84 109 73C106 66 99 65 96 70" stroke="#D4A853" stroke-width="2.6" stroke-linecap="round"/>
+                  </g>
+                  <path d="M47 46L40 18L62 33Z" fill="#07080B" stroke="#D4A853" stroke-width="2.2" stroke-linejoin="round"/>
+                  <path d="M93 46L100 18L78 33Z" fill="#07080B" stroke="#D4A853" stroke-width="2.2" stroke-linejoin="round"/>
+                  <path d="M45 50C45 35 56 28 70 28C84 28 95 35 95 50C95 61 88 68 80 71C86 78 90 88 91 102H49C50 88 54 78 60 71C52 68 45 61 45 50Z" fill="#07080B" stroke="#D4A853" stroke-width="2.2"/>
+                  <path d="M55 49C57.5 45.5 62.5 45.5 65 49" stroke="#D4A853" stroke-width="2.4" stroke-linecap="round"/>
+                  <path d="M75 49C77.5 45.5 82.5 45.5 85 49" stroke="#D4A853" stroke-width="2.4" stroke-linecap="round"/>
+                  <path d="M67.5 55.5L70 58L72.5 55.5Z" fill="#D4A853"/>
+                  <path d="M65 61C67.5 63.5 72.5 63.5 75 61" stroke="#D4A853" stroke-width="1.8" stroke-linecap="round"/>
+                  <path d="M48 54L36 52M48 58L37 59M92 54L104 52M92 58L103 59" stroke="#D4A853" stroke-width="1.4" stroke-linecap="round" opacity="0.65"/>
+                  <g class="finale-paw">
+                    <path d="M84 79C91 74 96 67 95 61C94 57 89 56 86 60L79 71" fill="#07080B" stroke="#D4A853" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+                    <circle cx="98" cy="52" r="5.5" stroke="#F3D799" stroke-width="2" fill="#0B0D12"/>
+                    <path d="M103 52H115M111 52V56M114 52V55" stroke="#F3D799" stroke-width="2" stroke-linecap="round"/>
+                  </g>
+                </svg>
+              </div>
+              <div class="clue-box">
+                <strong>От кота-проводника</strong>
+                Моя часть маршрута выполнена. Спасибо за отличную работу в паре — дальше оставляю вас вдвоём.
+              </div>
+              <div class="stamp visible">
+                СДЕЛКА № 19.12 ЗАКРЫТА ✓
+              </div>
+            </section>
+            <div class="secret-cat-wrap">
+              <button type="button" class="secret-cat-btn" id="openBonusBtn" aria-label="Секретный этап">
+                <svg width="20" height="20" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <path d="M26 44L20 18L42 32Z" fill="#07080B" stroke="#D4A853" stroke-width="4" stroke-linejoin="round"/>
+                  <path d="M74 44L80 18L58 32Z" fill="#07080B" stroke="#D4A853" stroke-width="4" stroke-linejoin="round"/>
+                  <ellipse cx="50" cy="56" rx="28" ry="23" fill="#07080B" stroke="#D4A853" stroke-width="4"/>
+                  <circle cx="40" cy="53" r="4" fill="#D4A853"/>
+                  <circle cx="60" cy="53" r="4" fill="#D4A853"/>
+                  <path d="M46 62L50 66L54 62Z" fill="#D4A853"/>
+                </svg>
+              </button>
+            </div>
+          `;
+          document.getElementById('openBonusBtn').addEventListener('click', openBonusModal);
+          return;
+        }
+
+        const northHtml = `
+          <strong>Тест-драйв объекта «Север» открыт</strong><br>
+          Объект со скандинавскими видами уже ждёт: напитки охлаждаются, дым наготове, два геймпада заряжены. Поехали закрывать вечер красиво.
+        `;
+        const laterHtml = `
+          <strong>Лот в резерве</strong><br>
+          Объект «Север» со скандинавскими видами остаётся за тобой на следующий показ. Отличный вышел вечер, с праздником.
+        `;
+
+        root.innerHTML = `
+          <section class="card">
+            <div class="stage-label">Доп. этап • Закрытый лот</div>
+            <h1>Тест-драйв объекта «Север»</h1>
+            <p class="speech">
+              Если этого вечера оказалось мало, в запасе есть ещё один вариант — объект «Север» со скандинавскими видами.
+            </p>
+            <div class="clue-box">
+              <strong>Как поступим дальше?</strong>
+              Можем поехать на тест-драйв прямо сейчас или оставить показ на другой день. Выбор за тобой.
+            </div>
+            <div class="choice-stack">
+              <button type="button" class="btn-primary" id="chooseNorth">Отметить сделку на объекте «Север»</button>
+              <button type="button" class="btn-secondary" id="chooseLater">Оставить тест-драйв на другой день</button>
+            </div>
+            <div class="finale-card ${state.finaleChoice ? 'visible' : ''}" id="finaleBox">
+              ${state.finaleChoice === 'north' ? northHtml : (state.finaleChoice === 'later' ? laterHtml : '')}
+            </div>
+          </section>
+        `;
+
+        document.getElementById('chooseNorth').addEventListener('click', () => {
+          openConfirmModal(
+            'Точно фиксируем этот выбор?',
+            'Едем на тест-драйв объекта «Север» со скандинавскими видами?',
+            () => {
+              state.finaleChoice = 'north';
+              saveState();
+              triggerCatCelebrate();
+              render();
+            }
+          );
+        });
+        document.getElementById('chooseLater').addEventListener('click', () => {
+          openConfirmModal(
+            'Точно фиксируем этот выбор?',
+            'Оставляем тест-драйв объекта «Север» на другой день?',
+            () => {
+              state.finaleChoice = 'later';
+              saveState();
+              render();
+            }
+          );
+        });
+      }
+    }
+
+    document.getElementById('resetBtn').addEventListener('click', () => {
+      openConfirmModal(
+        'Сбросить прогресс?',
+        'Маршрут начнётся заново с первого этапа.',
+        () => {
+          state = JSON.parse(JSON.stringify(DEFAULT_STATE));
+          saveState();
+          render();
+        }
+      );
+    });
+
+    render();
+  </script>
+</body>
+</html>
